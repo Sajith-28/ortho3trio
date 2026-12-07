@@ -1,0 +1,65 @@
+:root {
+  color-scheme: light;
+  --ink: #102A43;
+  --ink-2: #3D5668;
+  --bone: #F1F5F6;
+  --paper: #FFFFFF;
+  --line: #CFDADF;
+  --signal: #147A86;
+  --signal-ink: #0C5964;
+  --signal-on-dark: #A8DADD;
+  --signal-wash: #E4F0F1;
+  --clinical: #2C706A;
+  --clinical-hover: #235F58;
+  --night: #0B1E2D;
+  --night-2: #102A43;
+  --mint: #A8DADD;
+
+  --font-display: 'Montserrat', 'Noto Sans Tamil', Arial, sans-serif;
+  --font-body: 'Montserrat', 'Noto Sans Tamil', Arial, sans-serif;
+  --font-label: 'Montserrat', 'Noto Sans Tamil', Arial, sans-serif;
+
+  --ease-precise: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-draw: cubic-bezier(0.45, 0, 0.15, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --duration-micro: 150ms;
+  --duration-fast: 200ms;
+  --duration-ui: 280ms;
+  --duration-reveal: 800ms;
+  --duration-section: 1100ms;
+  --duration-hero: 1600ms;
+  --duration-curtain: 620ms;
+  --stagger-lines: 80ms;
+  --stagger-list: 60ms;
+  --stagger-images: 120ms;
+
+  --radius-small: 2px;
+  --radius-control: 4px;
+  --radius-card: 6px;
+  --content-width: 1200px;
+  --gutter: clamp(16px, 4vw, 48px);
+  --page-gutter: var(--gutter);
+  --section-space: clamp(56px, 7vw, 96px);
+  --type-h1: clamp(2.5rem, 1.6rem + 3.2vw, 4rem);
+  --type-h2: clamp(1.875rem, 1.4rem + 1.6vw, 2.75rem);
+  --type-h3: clamp(1.25rem, 1.1rem + 0.5vw, 1.625rem);
+  --type-body: clamp(17px, 1.1vw, 18px);
+  --type-small: 14px;
+  --type-eyebrow: 12px;
+  --header-height: 76px;
+
+  --shadow-soft: 0 6px 18px rgba(16, 42, 67, 0.06);
+  --shadow-card: 0 1px 2px rgba(16, 42, 67, 0.05), 0 10px 26px rgba(16, 42, 67, 0.07);
+  --shadow-lift: 0 14px 34px rgba(16, 42, 67, 0.12);
+  --shadow-header: 0 10px 24px rgba(11, 30, 45, 0.08);
+  --focus-ring: 0 0 0 3px rgba(20, 122, 134, 0.24);
+}
+
+@media (max-width: 640px) {
+  :root {
+    --header-height: 72px;
+  }
+}

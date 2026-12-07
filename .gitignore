@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.npm-cache/
+*.tsbuildinfo
+.DS_Store
+.vercel/
+qa/
+.env
+.env.*
+!.env.example

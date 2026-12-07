@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>poster grid</title>
+<style>
+  html, body { margin: 0; background: #fff; overflow: hidden; }
+  .wrap { position: absolute; inset: 0; }
+  img { position: absolute; inset: 0; width: 100vw; height: 100vh; object-fit: fill; display: block; }
+  .v, .h { position: absolute; background: rgba(255, 0, 0, .85); z-index: 9; }
+  .v { top: 0; bottom: 0; width: 1px; }
+  .h { left: 0; right: 0; height: 1px; }
+  span { position: absolute; color: #f00; font: bold 13px monospace; z-index: 10; background: #fff8; padding: 0 2px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <img src="/images/landing/team-banner.webp" alt="">
+</div>
+<script>
+  const wrap = document.getElementById('wrap');
+  for (let i = 1; i < 10; i++) {
+    const v = document.createElement('div');
+    v.className = 'v';
+    v.style.left = (i * 10) + '%';
+    wrap.appendChild(v);
+    const lv = document.createElement('span');
+    lv.textContent = (i * 10) + '%';
+    lv.style.cssText = 'top:2px;left:calc(' + (i * 10) + '% + 4px)';
+    wrap.appendChild(lv);
+    const h = document.createElement('div');
+    h.className = 'h';
+    h.style.top = (i * 10) + '%';
+    wrap.appendChild(h);
+    const lh = document.createElement('span');
+    lh.textContent = (i * 10) + '%';
+    lh.style.cssText = 'left:4px;top:calc(' + (i * 10) + '% + 2px)';
+    wrap.appendChild(lh);
+  }
+</script>
+</body>
+</html>
