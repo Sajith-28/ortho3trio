@@ -542,25 +542,23 @@ html:not([data-reduced-motion='true']) .home-hero__title-line > span { animation
   }
 
   .mobile-landing__banner {
-    display: grid;
+    display: block;
     width: 100%;
-    height: calc(100svh - var(--header-height) - 66px - env(safe-area-inset-bottom));
-    min-height: min(420px, calc(100svh - var(--header-height) - 66px - env(safe-area-inset-bottom)));
-    place-items: center;
-    overflow: hidden;
+    height: auto;
+    min-height: 0;
     background: var(--bone);
   }
 
   .mobile-landing__banner picture {
     display: block;
     width: 100%;
-    height: 100%;
+    height: auto;
   }
 
   .mobile-landing__banner img {
     display: block;
     width: 100%;
-    height: 100%;
+    height: auto;
     max-width: none;
     object-fit: contain;
     object-position: center;
