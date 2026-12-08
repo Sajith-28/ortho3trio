@@ -1020,10 +1020,6 @@ html[data-reduced-motion="true"] *::after {
     padding-bottom: calc(56px + env(safe-area-inset-bottom));
   }
 
-  .wordmark-logo {
-    width: clamp(128px, 39vw, 152px);
-  }
-
   .wordmark-name {
     font-size: 20px;
   }
@@ -5168,7 +5164,6 @@ html[data-reduced-motion="true"] .practice-carousel__image { transition: opacity
 .site-header { height: auto; }
 .utility-bar { min-height: 32px; display: flex; align-items: center; justify-content: flex-end; gap: clamp(18px, 2vw, 30px); padding-inline: max(var(--page-gutter), calc((100vw - 1200px) / 2)); font-size: 9px; }
 .header-inner { width: min(calc(100% - (2 * var(--page-gutter))), 1200px); height: 76px; padding: 0; }
-.wordmark-logo { width: clamp(160px, 13vw, 198px); }
 .primary-nav { gap: clamp(14px, 1.8vw, 28px); }
 .nav-link { gap: 8px; font-size: 13px; }
 .nav-link .nav-index { color: var(--signal); font-size: 9px; }
@@ -5421,8 +5416,10 @@ h1[tabindex="-1"]:focus { outline: none; }
 .site-header.menu-open .wordmark { color: var(--ink); }
 .wordmark-logo {
   display: block;
-  width: auto;
-  height: 42px;
+  width: clamp(160px, 13vw, 198px);
+  height: auto;
+  aspect-ratio: 1012 / 250;
+  object-fit: contain;
   padding: 0;
   background: transparent;
 }
@@ -6064,7 +6061,7 @@ h1[tabindex="-1"]:focus { outline: none; }
   .floating-whatsapp { display: none; }
 }
 @media (max-width: 640px) {
-  .wordmark-logo { height: 34px; width: auto; }
+  .wordmark-logo { width: clamp(140px, 45vw, 180px); height: auto; }
   .wordmark-sub { max-width: none; font-size: 11px; white-space: normal; overflow: visible; }
   .home-hero__container { gap: 20px; padding-block: 28px 32px; }
   .home-hero__title { font-size: clamp(2.125rem, 1.4rem + 3.2vw, 2.5rem); }
