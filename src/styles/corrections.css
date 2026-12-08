@@ -1717,3 +1717,59 @@ html[data-reduced-motion='true'] .site-header.menu-open .mobile-menu-actions { t
     width: 100%;
   }
 }
+
+/* Keep the quick appointment form inside its card on phone sized screens.
+   This layer loads after the legacy responsive rules, so the one-column layout
+   remains authoritative at small widths. */
+@media (max-width: 640px) {
+  .appointment-card__form-wrap {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 16px clamp(14px, 4vw, 22px);
+    box-sizing: border-box;
+  }
+
+  .quick-request {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: clamp(16px, 4vw, 22px);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    box-sizing: border-box;
+  }
+
+  .quick-request__fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .quick-request__field,
+  .quick-request__field label {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .quick-request__field input,
+  .quick-request__field select {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    font-size: 16px;
+  }
+
+  .quick-request__submit {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .quick-request__consent,
+  .quick-request__consent span {
+    min-width: 0;
+  }
+}
