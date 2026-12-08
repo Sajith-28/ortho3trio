@@ -106,6 +106,7 @@ export default function SiteHeader() {
 
   useEffect(() => {
     if (!mobileOpen) return;
+    document.body.classList.add('mobile-nav-open');
     const getFocusable = () => headerRef.current
       ? Array.from(headerRef.current.querySelectorAll<HTMLElement>('.menu-toggle, #primary-navigation a[href], #primary-navigation button:not(:disabled)'))
         .filter((element) => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden')
@@ -131,6 +132,7 @@ export default function SiteHeader() {
     };
     document.addEventListener('keydown', onKey);
     return () => {
+      document.body.classList.remove('mobile-nav-open');
       document.body.style.overflow = oldOverflow;
       document.removeEventListener('keydown', onKey);
     };

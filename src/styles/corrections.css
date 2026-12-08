@@ -853,6 +853,35 @@ html[data-reduced-motion='true'] .nav-dropdown__toggle svg,
 html[data-reduced-motion='true'] .nav-dropdown__link,
 html[data-reduced-motion='true'] .nav-dropdown__menu { transition: none; }
 
+/* Keep the mobile menu above the page and align each row across its full width. */
+@media (max-width: 900px) {
+  body.mobile-nav-open { overflow: hidden; }
+
+  .site-header.menu-open {
+    position: fixed;
+    inset: 0 0 auto;
+    width: 100%;
+    z-index: 130;
+  }
+
+  .site-header.menu-open .primary-nav {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    padding: calc(var(--header-height) + 24px) var(--page-gutter) calc(24px + env(safe-area-inset-bottom));
+  }
+
+  .site-header.menu-open .nav-dropdown__head {
+    border-bottom: 1px solid rgba(234, 243, 239, 0.2);
+  }
+
+  .site-header.menu-open .nav-dropdown__head .nav-link { border-bottom: 0; }
+
+  .mobile-nav-open .mobile-action-bar { display: none; }
+}
+
 /* Keep the service directory navigation sized to its content, not the viewport. */
 .services-page .services-layout {
   align-items: start;
