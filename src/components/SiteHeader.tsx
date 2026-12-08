@@ -172,7 +172,17 @@ export default function SiteHeader() {
                 to={item.to}
                 end={item.to === '/'}
                 className={({ isActive }) => `nav-link${isActive || isAboutSection ? ' is-active' : ''}`}
-                onClick={() => { setMobileOpen(false); setOpenDropdown(null); }}
+                aria-expanded={dropdownKey ? isOpen : undefined}
+                aria-controls={dropdownKey ? `primary-navigation-${dropdownKey}-menu` : undefined}
+                onClick={(event) => {
+                  if (dropdownKey && window.matchMedia('(max-width: 900px)').matches && !isOpen) {
+                    event.preventDefault();
+                    setOpenDropdown(dropdownKey);
+                    return;
+                  }
+                  setMobileOpen(false);
+                  setOpenDropdown(null);
+                }}
               >
                 <span className="nav-index">{item.number}</span>{item.label}
               </NavLink>;
