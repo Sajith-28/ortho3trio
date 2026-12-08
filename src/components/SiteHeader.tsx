@@ -172,14 +172,7 @@ export default function SiteHeader() {
                 to={item.to}
                 end={item.to === '/'}
                 className={({ isActive }) => `nav-link${isActive || isAboutSection ? ' is-active' : ''}`}
-                aria-expanded={dropdownKey ? isOpen : undefined}
-                aria-controls={dropdownKey ? `primary-navigation-${dropdownKey}-menu` : undefined}
-                onClick={(event) => {
-                  if (dropdownKey && window.matchMedia('(max-width: 900px)').matches && !isOpen) {
-                    event.preventDefault();
-                    setOpenDropdown(dropdownKey);
-                    return;
-                  }
+                onClick={() => {
                   setMobileOpen(false);
                   setOpenDropdown(null);
                 }}
@@ -189,7 +182,7 @@ export default function SiteHeader() {
 
               if (!dropdownKey) return <span className="nav-top-link" key={item.to}>{navLink}</span>;
 
-              const closeDropdown = () => setOpenDropdown((current) => current === dropdownKey ? null : current);
+              const toggleDropdown = () => setOpenDropdown((current) => current === dropdownKey ? null : dropdownKey);
               const onDropdownKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
                 if (event.key === 'Escape' && isOpen) {
                   event.preventDefault();
@@ -236,7 +229,7 @@ export default function SiteHeader() {
                     aria-label={`${isOpen ? 'Close' : 'Open'} ${item.label} menu`}
                     aria-expanded={isOpen}
                     aria-controls={`primary-navigation-${dropdownKey}-menu`}
-                    onClick={closeDropdown}
+                    onClick={toggleDropdown}
                   >
                     <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m5 7.5 5 5 5-5" /></svg>
                   </button>
