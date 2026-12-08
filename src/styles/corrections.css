@@ -1457,13 +1457,13 @@ html[data-reduced-motion='true'] .nav-dropdown__menu { transition: none; }
   place-items: center;
   padding: 0;
   color: #fff;
-  background: #087b62;
+  background: var(--clinical);
   border: 1px solid rgba(255, 255, 255, .76);
   border-radius: 50%;
   box-shadow: 0 4px 16px rgba(16, 42, 67, .24);
 }
 
-.floating-whatsapp:hover { background: #06634f; }
+.floating-whatsapp:hover { background: var(--signal-ink); }
 .floating-whatsapp .whatsapp-mark { width: 27px; height: 27px; }
 .floating-whatsapp:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 3px; }
 
