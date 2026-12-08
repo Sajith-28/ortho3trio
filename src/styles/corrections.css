@@ -1885,3 +1885,35 @@ html[data-reduced-motion='true'] .site-header.menu-open .mobile-menu-actions { t
     min-width: 0;
   }
 }
+
+/* Keep service rows readable on phones. The main editorial stylesheet is
+   loaded after the legacy mobile rules, so this final layer owns the stack. */
+@media (max-width: 760px) {
+  .services-page .procedure-list > li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+    padding: 20px 0;
+  }
+
+  .services-page .procedure-list__media {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+  }
+
+  .services-page .procedure-list__body,
+  .services-page .procedure-list__meta {
+    min-width: 0;
+  }
+
+  .services-page .procedure-list__body h3,
+  .services-page .procedure-list__body p {
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: none;
+  }
+
+  .services-page .procedure-list__body p {
+    max-width: 68ch;
+  }
+}
