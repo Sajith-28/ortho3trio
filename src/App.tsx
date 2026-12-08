@@ -15,7 +15,7 @@ import PageTransition from './motion/PageTransition';
 
 function AppRoutes() {
   const location = useLocation();
-  const { scrollToTop } = useMotionRuntime();
+  const { scrollToTop, scrollToElement } = useMotionRuntime();
   const hasMountedRef = useRef(false);
 
   useEffect(() => {
@@ -30,13 +30,13 @@ function AppRoutes() {
       attempts += 1;
       if (target) {
         window.clearInterval(timer);
-        target.scrollIntoView({ behavior: 'auto', block: 'start' });
+        scrollToElement(target);
       } else if (attempts >= 20) {
         window.clearInterval(timer);
       }
     }, 50);
     return () => window.clearInterval(timer);
-  }, [location.pathname, location.hash, scrollToTop]);
+  }, [location.pathname, location.hash, scrollToTop, scrollToElement]);
 
   useEffect(() => {
     if (!hasMountedRef.current) {

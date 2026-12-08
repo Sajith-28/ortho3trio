@@ -871,6 +871,10 @@ html[data-reduced-motion='true'] .nav-dropdown__menu { transition: none; }
     padding: calc(var(--header-height) + 24px) var(--page-gutter) calc(24px + env(safe-area-inset-bottom));
   }
 
+  .site-header .primary-nav {
+    transition: clip-path var(--duration-ui) var(--ease-precise), opacity 150ms ease, visibility 150ms ease;
+  }
+
   .site-header.menu-open .nav-dropdown__head {
     border-bottom: 1px solid rgba(234, 243, 239, 0.2);
   }
@@ -878,7 +882,101 @@ html[data-reduced-motion='true'] .nav-dropdown__menu { transition: none; }
   .site-header.menu-open .nav-dropdown__head .nav-link { border-bottom: 0; }
 
   .mobile-nav-open .mobile-action-bar { display: none; }
+
+  .site-header .menu-glyph {
+    position: relative;
+    display: block;
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+  }
+
+  .site-header .menu-glyph i {
+    position: absolute;
+    top: calc(50% - 0.5px);
+    inset-inline: 0;
+    width: 100%;
+    transition: transform var(--duration-ui) var(--ease-precise);
+  }
+
+  .site-header .menu-glyph i:first-child { transform: translateY(-2.5px); }
+  .site-header .menu-glyph i:last-child { transform: translateY(2.5px); }
+
+  .site-header.menu-open .menu-toggle {
+    color: var(--bone);
+    background: var(--night);
+    border-color: rgba(234, 243, 239, 0.55);
+  }
+
+  .site-header.menu-open .menu-glyph i:first-child { transform: rotate(45deg); }
+  .site-header.menu-open .menu-glyph i:last-child { transform: rotate(-45deg); }
+
+  .site-header .primary-nav__links > .nav-top-link .nav-link,
+  .site-header .primary-nav__links > .nav-dropdown,
+  .site-header .primary-nav__actions,
+  .site-header .mobile-menu-actions {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 150ms ease, transform var(--duration-ui) var(--ease-precise);
+  }
+
+  .site-header.menu-open .primary-nav.is-open .primary-nav__links > .nav-top-link .nav-link,
+  .site-header.menu-open .primary-nav.is-open .primary-nav__links > .nav-dropdown,
+  .site-header.menu-open .primary-nav.is-open .primary-nav__actions,
+  .site-header.menu-open .primary-nav.is-open .mobile-menu-actions {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .site-header.menu-open .primary-nav__links > :nth-child(2) { transition-delay: 60ms; }
+  .site-header.menu-open .primary-nav__links > :nth-child(3) { transition-delay: 120ms; }
+  .site-header.menu-open .primary-nav__links > :nth-child(4) .nav-link { transition-delay: 180ms; }
+  .site-header.menu-open .primary-nav__actions { transition-delay: 240ms; }
+  .site-header.menu-open .mobile-menu-actions { transition-delay: 300ms; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header .menu-glyph i { transition: none; }
+
+  .site-header.menu-open .primary-nav {
+    clip-path: none;
+    transition: opacity 150ms ease, visibility 150ms ease;
+  }
+
+  .site-header .primary-nav__links > .nav-top-link .nav-link,
+  .site-header .primary-nav__links > .nav-dropdown,
+  .site-header .primary-nav__actions,
+  .site-header .mobile-menu-actions {
+    transform: none;
+    transition: opacity 150ms ease;
+  }
+
+  .site-header.menu-open .primary-nav__links > :nth-child(2),
+  .site-header.menu-open .primary-nav__links > :nth-child(3),
+  .site-header.menu-open .primary-nav__links > :nth-child(4) .nav-link,
+  .site-header.menu-open .primary-nav__actions,
+  .site-header.menu-open .mobile-menu-actions { transition-delay: 0ms; }
+}
+
+html[data-reduced-motion='true'] .site-header .menu-glyph i { transition: none; }
+html[data-reduced-motion='true'] .site-header.menu-open .primary-nav {
+  clip-path: none;
+  transition: opacity 150ms ease, visibility 150ms ease;
+}
+
+html[data-reduced-motion='true'] .site-header .primary-nav__links > .nav-top-link .nav-link,
+html[data-reduced-motion='true'] .site-header .primary-nav__links > .nav-dropdown,
+html[data-reduced-motion='true'] .site-header .primary-nav__actions,
+html[data-reduced-motion='true'] .site-header .mobile-menu-actions {
+  transform: none;
+  transition: opacity 150ms ease;
+}
+
+html[data-reduced-motion='true'] .site-header.menu-open .primary-nav__links > :nth-child(2),
+html[data-reduced-motion='true'] .site-header.menu-open .primary-nav__links > :nth-child(3),
+html[data-reduced-motion='true'] .site-header.menu-open .primary-nav__links > :nth-child(4) .nav-link,
+html[data-reduced-motion='true'] .site-header.menu-open .primary-nav__actions,
+html[data-reduced-motion='true'] .site-header.menu-open .mobile-menu-actions { transition-delay: 0ms; }
 
 /* Keep the service directory navigation sized to its content, not the viewport. */
 .services-page .services-layout {
