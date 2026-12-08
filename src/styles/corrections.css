@@ -55,14 +55,17 @@
   position: relative;
   isolation: isolate;
   width: 100%;
-  height: max(620px, calc(100svh - var(--hero-nav-offset)));
-  min-height: 620px;
+  height: calc(100svh - var(--hero-nav-offset));
+  min-height: min(560px, calc(100svh - var(--hero-nav-offset)));
   overflow: hidden;
   background: var(--night);
 }
 
 @supports not (height: 100svh) {
-  .home-hero__banner { height: max(620px, calc(100vh - var(--hero-nav-offset))); }
+  .home-hero__banner {
+    height: calc(100vh - var(--hero-nav-offset));
+    min-height: min(560px, calc(100vh - var(--hero-nav-offset)));
+  }
 }
 
 .home-hero__stage {
@@ -111,8 +114,6 @@
   width: 100%;
   height: 100%;
 }
-
-.home-hero__mobile-poster { display: none; }
 
 .home-hero__image {
   display: block;
@@ -514,6 +515,10 @@ html:not([data-reduced-motion='true']) .home-hero__title-line > span { animation
 }
 
 @media (max-width: 900px) {
+  .home-hero { --hero-nav-offset: calc(var(--header-height) + 32px); }
+}
+
+@media (max-width: 760px) {
   .home-hero { --hero-nav-offset: var(--header-height); }
 }
 
@@ -522,88 +527,118 @@ html:not([data-reduced-motion='true']) .home-hero__title-line > span { animation
   .home-hero__image { object-position: right center; }
 }
 
-/* Use the supplied portrait team poster on phones, without covering its logos. */
+/* The phone experience uses a separate component and its own styles. */
 @media (max-width: 760px) {
-  .home-hero__banner {
-    display: flex;
-    flex-direction: column;
-    height: auto;
-    min-height: 0;
-    background: var(--bone);
-  }
-
-  .home-hero__stage {
-    display: none;
-  }
-
-  .home-hero__mobile-poster {
-    display: block;
-    order: 1;
-    width: 100%;
-    background: var(--bone);
-  }
-
-  .home-hero__mobile-poster img {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 941 / 1672;
-    object-fit: contain;
-  }
-
-  .home-hero__copy {
-    position: relative;
-    order: 0;
-    inset: auto;
-    width: auto;
-    max-width: none;
-    max-height: none;
-    transform: none;
-    padding: clamp(28px, 7vw, 40px) var(--gutter) 28px;
-    color: var(--ink);
-    background: var(--bone);
-  }
-
-  .home-hero .home-hero__copy > .home-hero__eyebrow {
-    margin-bottom: 12px;
-    color: var(--signal-ink);
-    font-size: 11px;
-  }
-  .home-hero__title {
-    max-width: 12ch;
-    color: var(--ink);
-    font-size: clamp(38px, 10vw, 48px);
-    line-height: 1.05;
-  }
-  .home-hero__title em { color: var(--signal-ink); }
-  .home-hero__intro { max-width: 40ch; margin-top: 14px; color: var(--ink-2); font-size: 17px; }
-
-  .home-hero__actions {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 4px;
-    margin-top: 18px;
-  }
-
-  .home-hero .btn-primary.home-hero__primary { width: min(100%, 320px); min-height: 48px; }
-  .home-hero .home-hero__secondary { min-height: 44px; color: var(--signal-ink); }
-
-  .home-hero__controls { display: none; }
-  .home-hero__trust-strip__inner { grid-template-columns: minmax(0, 1fr); }
-  .home-hero__trust-strip__item,
-  .home-hero__trust-strip__item:first-child {
-    min-height: 62px;
-    padding-inline: 0;
-    border-left: 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .home-hero__trust-strip__item:last-child { border-bottom: 0; }
-  .home-hero + .home-specialists.section-shell--standard { padding-top: 44px; }
+  .home-hero--desktop { display: none; }
 }
 
-@media (max-width: 380px) {
-  .home-hero__copy { padding-top: 28px; }
-  .home-hero__title { font-size: clamp(34px, 10vw, 38px); }
+.mobile-landing { display: none; }
+
+@media (max-width: 760px) {
+  .mobile-landing {
+    display: block;
+    color: var(--ink);
+    background: var(--bone);
+  }
+
+  .mobile-landing__banner {
+    display: grid;
+    width: 100%;
+    height: calc(100svh - var(--header-height) - 66px - env(safe-area-inset-bottom));
+    min-height: min(420px, calc(100svh - var(--header-height) - 66px - env(safe-area-inset-bottom)));
+    place-items: center;
+    overflow: hidden;
+    background: var(--bone);
+  }
+
+  .mobile-landing__banner picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .mobile-landing__banner img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: contain;
+    object-position: center;
+  }
+
+  .mobile-landing__content {
+    padding: 34px var(--gutter) 42px;
+    background: var(--bone);
+  }
+
+  .mobile-landing__eyebrow {
+    margin: 0 0 12px;
+    color: var(--signal-ink);
+    font-family: var(--font-label);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    line-height: 1.45;
+    text-transform: uppercase;
+  }
+
+  .mobile-landing__content h1 {
+    max-width: 15ch;
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: clamp(30px, 8vw, 40px);
+    font-weight: 600;
+    letter-spacing: -.035em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  .mobile-landing__intro {
+    max-width: 42ch;
+    margin: 15px 0 0;
+    color: var(--ink-2);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .mobile-landing__appointment {
+    display: flex;
+    width: 100%;
+    min-height: 52px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 22px;
+    padding: 0 18px;
+    color: var(--paper);
+    background: var(--clinical);
+    border: 1px solid var(--clinical);
+    border-radius: var(--radius-control);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .mobile-landing__appointment span { font-size: 20px; line-height: 1; }
+  .mobile-landing__appointment:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 3px; }
+
+  .mobile-landing__details {
+    margin: 28px 0 0;
+    border-block: 1px solid var(--line);
+  }
+
+  .mobile-landing__details > div {
+    display: grid;
+    grid-template-columns: minmax(92px, .7fr) minmax(0, 1.3fr);
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .mobile-landing__details > div:last-child { border-bottom: 0; }
+  .mobile-landing__details dt { color: var(--ink-2); font-size: 13px; font-weight: 600; }
+  .mobile-landing__details dd { min-width: 0; margin: 0; color: var(--ink); font-size: 14px; line-height: 1.5; }
 }
 
 @media (max-width: 340px) {
