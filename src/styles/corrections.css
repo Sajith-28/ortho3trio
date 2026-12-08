@@ -425,6 +425,118 @@ html:not([data-reduced-motion='true']) .home-hero__title-line > span { animation
   }
 }
 
+/* Warm bone and sea-glass surfaces add depth while keeping white for content
+   cards and preserving the established ink and signal color contrast. */
+:root,
+body,
+.app-route {
+  background-color: var(--bone-warm);
+}
+
+.home-hero__trust-strip,
+.home-specialists,
+.patient-voices,
+.faq-split,
+.about-team-visual {
+  background-color: var(--bone-warm);
+}
+
+.home-services,
+.symptom-guide,
+.visit-us,
+.contact-map-band {
+  background-color: var(--sea-glass);
+}
+
+/* A fine clinical rule draws in on section labels after the motion runtime is
+   ready. The static rule remains visible when JavaScript is unavailable. */
+.section-heading > .eyebrow,
+.editorial-intro > .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.section-heading > .eyebrow::after,
+.editorial-intro > .eyebrow::after {
+  width: 38px;
+  height: 1px;
+  flex: 0 0 38px;
+  content: '';
+  background: var(--clinical);
+  opacity: 0.68;
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+@keyframes clinical-rule-draw {
+  from { opacity: 0; transform: scaleX(0.2); }
+  to { opacity: 0.68; transform: scaleX(1); }
+}
+
+html.js-motion:not([data-reduced-motion='true']) .section-heading > .eyebrow::after,
+html.js-motion:not([data-reduced-motion='true']) .editorial-intro > .eyebrow::after {
+  animation: clinical-rule-draw 800ms var(--ease-precise) both;
+}
+
+/* Interactive cards get a restrained signal-color edge on hover, focus, and
+   touch. No content is hidden and the interaction works without JavaScript. */
+.home-doctor,
+.service-card {
+  position: relative;
+}
+
+.home-doctor::after,
+.service-card::after {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2px;
+  content: '';
+  background: var(--clinical);
+  opacity: 0;
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 280ms var(--ease-precise), opacity 150ms ease;
+}
+
+.home-doctor:hover::after,
+.home-doctor:focus-visible::after,
+.home-doctor:active::after,
+.service-card:hover::after,
+.service-card:focus-visible::after,
+.service-card:active::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-doctor::after,
+  .service-card::after {
+    transform: none;
+    transition: opacity 150ms ease;
+  }
+
+  html.js-motion:not([data-reduced-motion='true']) .section-heading > .eyebrow::after,
+  html.js-motion:not([data-reduced-motion='true']) .editorial-intro > .eyebrow::after {
+    animation: none;
+  }
+}
+
+html[data-reduced-motion='true'] .home-doctor::after,
+html[data-reduced-motion='true'] .service-card::after {
+  transform: none;
+  transition: opacity 150ms ease;
+}
+
+html[data-reduced-motion='true'] .section-heading > .eyebrow::after,
+html[data-reduced-motion='true'] .editorial-intro > .eyebrow::after {
+  animation: none;
+}
+
 /* ── Service rows: media | copy | action in three tracks ── */
 
 .home-service-row {
