@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { appointmentTimeSlots, clinicOpeningStatus, isOpenDay, todayInKolkata } from '../content/appointment';
-import { contact } from '../content/contact';
+import { contact, getWhatsAppHref } from '../content/contact';
 import { trackEvent } from '../motion/analytics';
 import Container from './Container';
 import Icon from './Icon';
 import Section from './Section';
+import WhatsAppIcon from './WhatsAppIcon';
 
 type FormErrors = { name?: string; phone?: string; concern?: string; date?: string; time?: string; consent?: string };
 type FormStatus = 'idle' | 'sending' | 'success' | 'error';
@@ -61,7 +62,7 @@ export default function AppointmentCard() {
       preferredDate ? `Preferred date: ${preferredDate}` : '',
       preferredTime ? `Preferred time: ${preferredTime}` : '',
     ].filter(Boolean).join('\n');
-    const url = `https://wa.me/${contact.phoneHref.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
+    const url = getWhatsAppHref(message);
     setWhatsappUrl(url);
     setStatus('sending');
     submitting.current = true;
@@ -99,7 +100,7 @@ export default function AppointmentCard() {
           <p className="appointment-card__intro">Call the clinic or send an appointment request. The team will call you to confirm during working hours.</p>
           <div className="appointment-card__contacts">
             <a href={`tel:${contact.phoneHref}`}><Icon name="phone" /><span><small>Call</small><strong>{contact.phone}</strong></span></a>
-            <a href={`https://wa.me/${contact.phoneHref.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer"><Icon name="message" /><span><small>WhatsApp</small><strong>Message the clinic</strong></span></a>
+            <a href={getWhatsAppHref()} target="_blank" rel="noopener noreferrer"><WhatsAppIcon className="whatsapp-mark" /><span><small>WhatsApp</small><strong>Message the clinic</strong></span></a>
             <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contact.address)}`} target="_blank" rel="noopener noreferrer"><Icon name="pin" /><span><small>Visit</small><strong>No. 7, CLC Works Road</strong></span></a>
           </div>
           <div className="appointment-card__hours"><Icon name="clock" /><span>Mon–Sat / 9:00 AM–8:00 PM</span><span className={`appointment-card__open${openStatus.startsWith('Open') ? ' is-open' : ''}`}><i />{openStatus}<small>IST</small></span></div>
@@ -119,7 +120,7 @@ export default function AppointmentCard() {
             <label className="quick-request__consent"><input type="checkbox" name="consent" value="yes" aria-invalid={Boolean(errors.consent)} aria-describedby={errors.consent ? 'quick-consent-error' : undefined} /><span>I agree to be contacted about this appointment enquiry. See the <Link to="/privacy">privacy policy</Link>.</span></label>
             {errors.consent && <span className="quick-request__error" id="quick-consent-error" role="alert">{errors.consent}</span>}
             {notice && <p className={`quick-request__status${status === 'error' ? ' is-error' : ''}`} role="status" aria-live="polite">{status === 'success' && <Icon name="check" />}{notice}</p>}
-            {status === 'error' && whatsappUrl && <a className="quick-request__whatsapp" href={whatsappUrl} target="_blank" rel="noopener noreferrer">Continue in WhatsApp <Icon name="arrow" /></a>}
+            {status === 'error' && whatsappUrl && <a className="quick-request__whatsapp" href={whatsappUrl} target="_blank" rel="noopener noreferrer"><WhatsAppIcon className="whatsapp-mark" /> Continue in WhatsApp</a>}
             <button className="quick-request__submit" type="submit" disabled={status === 'sending'} data-status={status}>
               <span className="quick-request__submit-label">{status === 'sending' ? 'Sending request…' : status === 'success' ? 'Send another request' : 'Request an appointment'}</span>
               <Icon name={status === 'sending' ? 'loader' : status === 'success' ? 'check' : 'arrow'} className={status === 'sending' ? 'is-spinning' : undefined} />

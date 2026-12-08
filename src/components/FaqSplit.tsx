@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { faqs } from '../content/site';
-import { contact } from '../content/contact';
+import { contact, getWhatsAppHref } from '../content/contact';
 import Container from './Container';
 import Icon from './Icon';
 import Section from './Section';
+import WhatsAppIcon from './WhatsAppIcon';
 
-const whatsapp = 'https://wa.me/919444853737?text=Hello%2C%20I%27d%20like%20to%20ask%20a%20question%20about%20booking%20a%20consultation.';
+const whatsapp = getWhatsAppHref("Hello, I'd like to ask a question about booking a consultation.");
 
 export default function FaqSplit() {
   const [open, setOpen] = useState<number | null>(0);
@@ -16,10 +17,10 @@ export default function FaqSplit() {
         <h2 id="faq-split-title">Before you book.</h2>
         <p>General information to help you prepare for a conversation with the clinic.</p>
         <aside className="faq-split__contact">
-          <span className="faq-split__contact-icon"><Icon name="message" /></span>
+          <span className="faq-split__contact-icon"><WhatsAppIcon className="whatsapp-mark" /></span>
           <div><strong>Still unsure?</strong><span>Call or WhatsApp the clinic.</span></div>
           <a href={`tel:${contact.phoneHref}`} aria-label={`Call ${contact.phone}`}><Icon name="phone" /><span>{contact.phone}</span></a>
-          <a href={whatsapp} target="_blank" rel="noopener noreferrer"><Icon name="message" /><span>WhatsApp the clinic</span></a>
+          <a href={whatsapp} target="_blank" rel="noopener noreferrer"><WhatsAppIcon className="whatsapp-mark" /><span>WhatsApp the clinic</span></a>
         </aside>
       </div>
       <div className="faq-split__list" data-count={faqs.length}>

@@ -6,4 +6,9 @@ export const contact = {
   hours: 'Monday–Saturday, 9:00 AM–8:00 PM',
 } as const;
 
+export function getWhatsAppHref(message = "Hello, I'd like to book a consultation at Ortho3Trio.") {
+  const number = contact.phoneHref.replace(/\D/g, '');
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+}
+
 export const clinicCoordinates = '12.9551015,80.1376539';

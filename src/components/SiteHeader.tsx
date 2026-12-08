@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { contact } from '../content/contact';
+import { contact, getWhatsAppHref } from '../content/contact';
 import { doctorProfiles, serviceCategories } from '../content/site';
 import { trackEvent } from '../motion/analytics';
 import { useMagnetic } from '../motion/useMagnetic';
@@ -8,6 +8,7 @@ import brandLogo from '../assets/brand/ortho3trio-logo.png';
 import Container from './Container';
 import Icon from './Icon';
 import PrimaryButton from './PrimaryButton';
+import WhatsAppIcon from './WhatsAppIcon';
 
 type DropdownKey = 'about' | 'services';
 type NavItem = { number: string; label: string; to: string; dropdown?: DropdownKey };
@@ -35,8 +36,6 @@ const dropdownItems: Record<DropdownKey, DropdownEntry[]> = {
     to: `/services/${service.slug}`,
   }))).map((service, index) => ({ ...service, number: `0${index + 1}` })),
 };
-
-const whatsapp = 'https://wa.me/919444853737?text=Hello%2C%20I%27d%20like%20to%20book%20a%20consultation%20at%20Ortho3Trio.';
 
 export default function SiteHeader() {
   const location = useLocation();
@@ -273,8 +272,8 @@ export default function SiteHeader() {
             <a href={`tel:${contact.phoneHref}`} onClick={() => trackEvent('call_tap', { placement: 'mobile-menu' })}>
               Call
             </a>
-            <a href={whatsapp} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('whatsapp_tap', { placement: 'mobile-menu' })}>
-              WhatsApp
+            <a href={getWhatsAppHref()} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('whatsapp_tap', { placement: 'mobile-menu' })}>
+              <WhatsAppIcon className="whatsapp-mark" /> WhatsApp
             </a>
             <Link to="/#visit-us">Visit us</Link>
           </div>

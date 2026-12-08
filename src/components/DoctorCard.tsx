@@ -25,9 +25,7 @@ export default function DoctorCard({ doctor, index }: Props) {
     >
       <span className="home-doctor__index">0{index + 1}</span>
       <div className="home-doctor__portrait-wrap">
-        <div className="home-doctor__portrait">
-          <DoctorPortrait doctor={doctor} className="home-doctor__portrait" />
-        </div>
+        <DoctorPortrait doctor={doctor} className="home-doctor__portrait" />
       </div>
       <div className="home-doctor__content">
         <p className="eyebrow">{doctor.title}</p>

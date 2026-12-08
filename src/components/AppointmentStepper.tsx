@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { appointmentTimeSlots, clinicOpeningStatus, isOpenDay, todayInKolkata } from '../content/appointment';
-import { contact } from '../content/contact';
+import { contact, getWhatsAppHref } from '../content/contact';
 import { trackEvent } from '../motion/analytics';
 import { doctorProfiles, serviceCategories } from '../content/site';
 import { useSEO, breadcrumbSchema } from '../components/SEO';
@@ -9,6 +9,7 @@ import ClinicMapDashboard from './ClinicMapDashboard';
 import Container from './Container';
 import Icon from './Icon';
 import Section from './Section';
+import WhatsAppIcon from './WhatsAppIcon';
 
 type StepId = 'doctor' | 'service' | 'datetime' | 'details' | 'confirmation';
 
@@ -156,7 +157,7 @@ export default function AppointmentStepper() {
       payload.time ? `Preferred time: ${payload.time}` : '',
       payload.message ? `Message: ${payload.message}` : '',
     ].filter(Boolean).join('\n');
-    const waUrl = `https://wa.me/${contact.phoneHref.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
+    const waUrl = getWhatsAppHref(message);
     setStatus('sending');
     submitting.current = true;
     const endpoint = import.meta.env.VITE_FORM_ENDPOINT;
@@ -381,7 +382,7 @@ export default function AppointmentStepper() {
                     <div className="appointment-stepper__actions">
                       {submissionChannel !== 'endpoint' && (
                         <a href={waUrlFromForm(form)} target="_blank" rel="noopener noreferrer" className="button-primary">
-                          Open WhatsApp <span aria-hidden="true">↗</span>
+                          <WhatsAppIcon className="whatsapp-mark" /> Open WhatsApp
                         </a>
                       )}
                       <button type="button" className="button-light" onClick={() => window.location.reload()}>
@@ -477,5 +478,5 @@ function waUrlFromForm(form: FormData) {
     form.time ? `Preferred time: ${form.time}` : '',
     form.message ? `Message: ${form.message}` : '',
   ].filter(Boolean).join('\n');
-  return `https://wa.me/${contact.phoneHref.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
+  return getWhatsAppHref(message);
 }
