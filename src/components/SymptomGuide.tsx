@@ -112,7 +112,7 @@ export default function SymptomGuide() {
                     <p className="symptom-guide__match-hours"><strong>Consultation hours</strong><span>Mon–Sat / {doctor.hours}</span></p>
                     <div className="symptom-guide__match-actions">
                       <Link className="symptom-guide__cta" to={`/specialists/${doctor.slug}`}>View profile <span aria-hidden="true">↗</span></Link>
-                      {service && <Link className="symptom-guide__cta symptom-guide__cta--ghost" to={`/services/${service.slug}`}>Explore programme <span aria-hidden="true">↗</span></Link>}
+                      {service && <Link className="symptom-guide__cta symptom-guide__cta--ghost" to={`/services/${service.slug}`}>Explore service <span aria-hidden="true">↗</span></Link>}
                     </div>
                   </div>
                 </div>

@@ -4,13 +4,18 @@ import { useReducedMotion } from './useReducedMotion';
 import { PageTransitionContext } from './pageTransitionContext';
 import { useMotionRuntime } from './useMotionRuntime';
 import { motionTokens } from './tokens';
+import brandLogo from '../assets/brand/ortho3trio-logo.png';
 
 type Phase = 'idle' | 'exit' | 'enter';
 
 const BASENAME = import.meta.env.BASE_URL.replace(/\/+$/, '');
 
+/** The three parts of the logo. Each is the same image clipped to one part in CSS. */
+const LOGO_PIECES = ['ortho', 'three', 'trio'] as const;
+
 /**
- * Brand curtain route transition.
+ * Route transition: the three parts of the logo fall into place while the page
+ * fades out, then fall away as the next page fades in.
  *
  * This project mounts a plain `<BrowserRouter>`, so React Router's data-router
  * only `useBlocker` hook is unavailable. Instead we capture same-origin anchor
@@ -25,7 +30,7 @@ export default function PageTransition({ children }: PropsWithChildren) {
   const { reducedMotion: prefersReduced } = useReducedMotion();
 
   const [phase, setPhase] = useState<Phase>('idle');
-  const curtainRef = useRef<HTMLDivElement>(null);
+  const dropRef = useRef<HTMLDivElement>(null);
   const routeRef = useRef<HTMLDivElement>(null);
   const pendingPathRef = useRef<string | null>(null);
 
@@ -37,11 +42,11 @@ export default function PageTransition({ children }: PropsWithChildren) {
   const supportsViewTransitions =
     typeof document !== 'undefined' && typeof document.startViewTransition === 'function';
 
-  // ── Exit: curtain wipes down over the screen, outgoing page dims ──────────
+  // ── Exit: page fades out while the three logo parts drop into place ───────
   useEffect(() => {
     if (phase !== 'exit') return;
 
-    const curtain = curtainRef.current;
+    const drop = dropRef.current;
     const route = routeRef.current;
     const destination = pendingPathRef.current;
 
@@ -51,30 +56,22 @@ export default function PageTransition({ children }: PropsWithChildren) {
       setPhase('enter');
     };
 
-    if (!curtain || !runtime || !shouldAnimate) {
+    if (!drop || !runtime || !shouldAnimate) {
       finish();
       return;
     }
 
     const { gsap } = runtime;
-    gsap.set(curtain, { clipPath: 'inset(0% 0% 100% 0%)' });
+    const pieces = drop.querySelectorAll('.logo-drop__piece');
     const tl = gsap.timeline({ onComplete: finish });
 
-    if (route) {
-      tl.to(
-        route,
-        { opacity: 0, duration: motionTokens.durationCurtain * 0.55, ease: motionTokens.easePrecise },
-        0,
-      );
-    }
-    tl.to(
-      curtain,
-      {
-        clipPath: 'inset(0% 0% 0% 0%)',
-        duration: motionTokens.durationCurtain,
-        ease: motionTokens.easePrecise,
-      },
-      0,
+    // Only opacity on the route: a transform here would break the fixed header actions.
+    if (route) tl.to(route, { opacity: 0, duration: 0.24, ease: 'power1.out' }, 0);
+    tl.fromTo(
+      pieces,
+      { y: () => -window.innerHeight * 0.3, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.36, ease: 'power3.out', stagger: 0.06 },
+      0.04,
     );
 
     return () => {
@@ -82,20 +79,17 @@ export default function PageTransition({ children }: PropsWithChildren) {
     };
   }, [phase, runtime, navigate, shouldAnimate]);
 
-  // ── Enter: curtain lifts, incoming page resolves in ───────────────────────
+  // ── Enter: the parts fall away, incoming page resolves in ─────────────────
   useEffect(() => {
     if (phase !== 'enter') return;
 
-    const curtain = curtainRef.current;
+    const drop = dropRef.current;
     const route = routeRef.current;
 
     scrollToTop();
 
-    if (!curtain || !runtime || !shouldAnimate) {
-      if (route) {
-        route.style.opacity = '';
-        route.style.transform = '';
-      }
+    if (!drop || !runtime || !shouldAnimate) {
+      if (route) route.style.opacity = '';
       setPhase('idle');
       return;
     }
@@ -103,27 +97,34 @@ export default function PageTransition({ children }: PropsWithChildren) {
     const { gsap, ScrollTrigger } = runtime;
     ScrollTrigger?.refresh();
 
-    // Restore the page before revealing it (the exit tween left it dimmed).
-    if (route) gsap.set(route, { opacity: 1, y: 0 });
-
+    const pieces = drop.querySelectorAll('.logo-drop__piece');
     const heading = route?.querySelector<HTMLElement>('h1') ?? null;
-    const tl = gsap.timeline({ onComplete: () => setPhase('idle') });
+    const tl = gsap.timeline({
+      onComplete: () => {
+        gsap.set(pieces, { clearProps: 'opacity,transform' });
+        setPhase('idle');
+      },
+    });
 
     tl.to(
-      curtain,
-      {
-        clipPath: 'inset(0% 0% 100% 0%)',
-        duration: motionTokens.durationCurtain,
-        ease: motionTokens.easePrecise,
-      },
-      0,
+      pieces,
+      { y: () => window.innerHeight * 0.2, opacity: 0, duration: 0.3, ease: 'power2.in', stagger: 0.05 },
+      0.06,
     );
+    if (route) {
+      tl.fromTo(
+        route,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.3, ease: 'power1.out', clearProps: 'opacity' },
+        0.22,
+      );
+    }
     if (heading) {
       tl.fromTo(
         heading,
         { opacity: 0, y: motionTokens.revealOffset },
-        { opacity: 1, y: 0, duration: motionTokens.durationReveal, ease: motionTokens.easePrecise },
-        motionTokens.durationCurtain * 0.4,
+        { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out', clearProps: 'opacity,transform' },
+        0.26,
       );
     }
 
@@ -133,16 +134,11 @@ export default function PageTransition({ children }: PropsWithChildren) {
   }, [phase, runtime, scrollToTop, shouldAnimate]);
 
   // Safety net: if an exit is interrupted (unmount, runtime failure), never
-  // leave the curtain covering the page.
+  // leave the page faded out.
   useEffect(
     () => () => {
-      const curtain = curtainRef.current;
       const route = routeRef.current;
-      if (curtain) curtain.style.clipPath = '';
-      if (route) {
-        route.style.opacity = '';
-        route.style.transform = '';
-      }
+      if (route) route.style.opacity = '';
     },
     [],
   );
@@ -182,13 +178,14 @@ export default function PageTransition({ children }: PropsWithChildren) {
         <div className="app-route" ref={routeRef}>
           {children}
         </div>
-        <div
-          ref={curtainRef}
-          id="ortho3trio-page-curtain"
-          className={`page-curtain${phase === 'idle' ? ' page-curtain--hidden' : ''}`}
-          aria-hidden="true"
-        >
-          <span className="page-curtain__edge" aria-hidden="true" />
+        <div ref={dropRef} className={`logo-drop${phase === 'idle' ? '' : ' is-active'}`} aria-hidden="true">
+          <div className="logo-drop__lockup">
+            {LOGO_PIECES.map((piece) => (
+              <span key={piece} className={`logo-drop__piece logo-drop__piece--${piece}`}>
+                <img src={brandLogo} alt="" width="1012" height="250" />
+              </span>
+            ))}
+          </div>
         </div>
         <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
           {phase === 'exit' ? 'Loading page' : phase === 'enter' ? 'Page loaded' : ''}

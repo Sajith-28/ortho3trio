@@ -11,4 +11,6 @@ export function getWhatsAppHref(message = "Hello, I'd like to book a consultatio
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }
 
+export const directionsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Dr. Rela Institute & Medical Centre, ${contact.address}`)}`;
+
 export const clinicCoordinates = '12.9551015,80.1376539';

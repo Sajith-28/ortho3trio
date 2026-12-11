@@ -29,7 +29,6 @@
   color: var(--clinical);
 }
 .symptom-guide svg,
-.appointment-stepper svg,
 .patient-voices svg {
   max-width: 24px;
   max-height: 24px;
@@ -110,18 +109,38 @@
 }
 
 .home-hero__slide picture {
-  display: block;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
   width: 100%;
   height: 100%;
 }
 
+/* Every slide shows its whole image (nothing cropped) at the same size, anchored
+   right. Where the screen is wider or taller than the 16:9 artwork, a blurred
+   copy of the same image fills the rest, so the banner is always full screen.
+   The image's left edge fades into that backdrop behind the headline. */
+.home-hero__slide::before {
+  position: absolute;
+  z-index: 0;
+  inset: -48px;
+  background: var(--night) var(--hero-backdrop) center / cover no-repeat;
+  content: '';
+  filter: blur(32px) saturate(1.05);
+  opacity: 0.85;
+}
+
 .home-hero__image {
   display: block;
-  width: 100%;
+  width: auto;
   height: 100%;
-  max-width: none;
-  object-fit: cover;
-  object-position: var(--hero-image-position, center);
+  max-width: 100%;
+  object-fit: contain;
+  object-position: right center;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 14%);
 }
 
 .home-hero__copy {
@@ -436,29 +455,25 @@ body,
 .home-hero__trust-strip,
 .home-specialists,
 .patient-voices,
-.faq-split,
-.about-team-visual {
+.faq-split {
   background-color: var(--bone-warm);
 }
 
 .home-services,
 .symptom-guide,
-.visit-us,
-.contact-map-band {
+.visit-us {
   background-color: var(--sea-glass);
 }
 
 /* A fine clinical rule draws in on section labels after the motion runtime is
    ready. The static rule remains visible when JavaScript is unavailable. */
-.section-heading > .eyebrow,
-.editorial-intro > .eyebrow {
+.section-heading > .eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 11px;
 }
 
-.section-heading > .eyebrow::after,
-.editorial-intro > .eyebrow::after {
+.section-heading > .eyebrow::after {
   width: 38px;
   height: 1px;
   flex: 0 0 38px;
@@ -474,8 +489,7 @@ body,
   to { opacity: 0.68; transform: scaleX(1); }
 }
 
-html.js-motion:not([data-reduced-motion='true']) .section-heading > .eyebrow::after,
-html.js-motion:not([data-reduced-motion='true']) .editorial-intro > .eyebrow::after {
+html.js-motion:not([data-reduced-motion='true']) .section-heading > .eyebrow::after {
   animation: clinical-rule-draw 800ms var(--ease-precise) both;
 }
 
@@ -520,8 +534,7 @@ html.js-motion:not([data-reduced-motion='true']) .editorial-intro > .eyebrow::af
     transition: opacity 150ms ease;
   }
 
-  html.js-motion:not([data-reduced-motion='true']) .section-heading > .eyebrow::after,
-  html.js-motion:not([data-reduced-motion='true']) .editorial-intro > .eyebrow::after {
+  html.js-motion:not([data-reduced-motion='true']) .section-heading > .eyebrow::after {
     animation: none;
   }
 }
@@ -532,8 +545,7 @@ html[data-reduced-motion='true'] .service-card::after {
   transition: opacity 150ms ease;
 }
 
-html[data-reduced-motion='true'] .section-heading > .eyebrow::after,
-html[data-reduced-motion='true'] .editorial-intro > .eyebrow::after {
+html[data-reduced-motion='true'] .section-heading > .eyebrow::after {
   animation: none;
 }
 
@@ -563,29 +575,6 @@ html[data-reduced-motion='true'] .editorial-intro > .eyebrow::after {
 }
 
 /* Keep specialist details from squeezing beside portraits in tablet/desktop mode. */
-@media (max-width: 1024px) {
-  .specialist-page .specialist-profile-layout {
-    grid-template-columns: minmax(0, 1fr);
-    grid-auto-flow: row;
-    gap: 24px;
-  }
-
-  .specialist-page .specialist-profile-layout__schedule,
-  .specialist-page .specialist-profile-layout__body {
-    grid-column: 1;
-    grid-row: auto;
-    width: 100%;
-    min-width: 0;
-  }
-
-  .specialist-page .specialist-profile-layout__schedule {
-    position: static;
-  }
-
-  .specialist-page .specialist-profile-layout__photo {
-    width: min(100%, 440px);
-  }
-}
 @media (max-width: 760px) {
   .home-service-row {
     grid-template-columns: clamp(88px, 28vw, 128px) minmax(0, 1fr);
@@ -634,10 +623,6 @@ html[data-reduced-motion='true'] .editorial-intro > .eyebrow::after {
   .home-hero { --hero-nav-offset: var(--header-height); }
 }
 
-/* Keep the important right-side artwork visible as tablet cover crops the edges. */
-@media (min-width: 761px) and (max-width: 1150px) {
-  .home-hero__image { object-position: right center; }
-}
 
 /* The phone experience uses a separate component and its own styles. */
 @media (max-width: 760px) {
@@ -859,7 +844,7 @@ html[data-reduced-motion='true'] .home-hero__slide {
   min-width: 0;
   min-height: 62px;
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) 16px;
+  grid-template-columns: minmax(0, 1fr) 16px;
   align-items: center;
   gap: 9px;
   padding: 10px 9px;
@@ -933,7 +918,7 @@ html[data-reduced-motion='true'] .home-hero__slide {
   .nav-dropdown__list { gap: 0; }
   .nav-dropdown__link {
     min-height: 50px;
-    grid-template-columns: 27px minmax(0, 1fr) 16px;
+    grid-template-columns: minmax(0, 1fr) 16px;
     gap: 8px;
     padding: 8px 10px;
     color: var(--bone);
@@ -1091,103 +1076,8 @@ html[data-reduced-motion='true'] .site-header.menu-open .primary-nav__actions,
 html[data-reduced-motion='true'] .site-header.menu-open .mobile-menu-actions { transition-delay: 0ms; }
 
 /* Keep the service directory navigation sized to its content, not the viewport. */
-.services-page .services-layout {
-  align-items: start;
-  gap: clamp(24px, 4vw, 56px);
-}
-
-.services-page .services-sidebar {
-  min-height: 0;
-  height: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  gap: 0;
-  padding: clamp(18px, 2.2vw, 24px);
-}
-
-.services-page .services-sidebar .eyebrow {
-  align-self: flex-start;
-  margin: 0 0 10px;
-}
-
-.services-page .services-sidebar > a {
-  width: 100%;
-  min-height: 58px;
-  display: grid;
-  grid-template-columns: 32px minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  padding: 11px 0;
-  border-top: 1px solid var(--line);
-  color: var(--ink);
-  font-size: clamp(15px, 1.3vw, 18px);
-  line-height: 1.4;
-  text-align: left;
-  text-decoration: none;
-}
-
-.services-page .services-sidebar > a span {
-  color: var(--signal-ink);
-  font: 11px/1.4 var(--font-label);
-  font-variant-numeric: tabular-nums;
-}
-
-.services-page .services-sidebar > a.is-active { color: var(--signal-ink); }
-
-.services-page .services-sidebar > p:last-child {
-  margin: 14px 0 0;
-  padding: 13px 0 0;
-  color: var(--ink-2);
-  border-top: 1px solid var(--line);
-  font: 11px/1.55 var(--font-label);
-  text-align: left;
-  text-transform: none;
-}
-
-@media (max-width: 900px) {
-  .services-page .services-sidebar {
-    position: static;
-    min-height: 0;
-    flex-direction: column;
-    align-items: stretch;
-    padding: 18px;
-  }
-
-  .services-page .services-sidebar > a { min-height: 54px; }
-}
 
 /* Tighten specialist profile intro spacing and prevent short desktop title wraps. */
-.specialist-page.editorial-page {
-  padding-top: clamp(24px, 2.5vw, 40px);
-  padding-bottom: clamp(48px, 6vw, 80px);
-}
-
-.specialist-page .editorial-intro {
-  max-width: none;
-  padding-bottom: clamp(22px, 2.5vw, 36px);
-}
-
-.specialist-page .editorial-intro > .eyebrow { margin-bottom: 10px; }
-
-.specialist-page .editorial-intro h1 {
-  max-width: none;
-  margin: 0 0 12px;
-  font-size: clamp(42px, 5vw, 72px);
-  line-height: 1.06;
-}
-
-.specialist-page .specialist-profile-layout {
-  gap: clamp(24px, 4vw, 64px);
-  padding-top: clamp(16px, 2vw, 24px);
-}
-
-@media (max-width: 600px) {
-  .specialist-page.editorial-page { padding-top: 20px; }
-  .specialist-page .editorial-intro { padding-bottom: 22px; }
-  .specialist-page .editorial-intro h1 { font-size: clamp(36px, 9vw, 48px); }
-}
 
 /* Keep the map calm and legible; direct map interaction through its directions link. */
 .clinic-map-dashboard {
@@ -1288,337 +1178,6 @@ html[data-reduced-motion='true'] .site-header.menu-open .mobile-menu-actions { t
 }
 
 /* ── Contact page + appointment stepper (previously unstyled) ── */
-
-.contact-page__heading {
-  margin-bottom: clamp(24px, 4vw, 40px);
-}
-.contact-page__heading h1 {
-  font-family: var(--font-display);
-  font-size: var(--type-h1);
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 1.08;
-  margin: 10px 0 12px;
-  text-wrap: balance;
-}
-.contact-page__layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
-  gap: clamp(20px, 3vw, 40px);
-  align-items: start;
-}
-.appointment-stepper {
-  min-width: 0;
-  padding: clamp(20px, 3vw, 36px);
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-}
-.appointment-stepper__steps {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px 14px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--line);
-}
-.appointment-stepper__step-label {
-  color: var(--signal-ink);
-  font-family: var(--font-label);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-}
-.appointment-stepper__step-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.appointment-stepper__step {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 6px 12px 6px 7px;
-  color: var(--ink-2);
-  background: var(--bone);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  font-size: 13px;
-}
-.appointment-stepper__step-number {
-  width: 22px;
-  height: 22px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--paper);
-  font-size: 12px;
-  font-weight: 700;
-}
-.appointment-stepper__step.is-active {
-  color: var(--ink);
-  border-color: var(--clinical);
-  background: var(--signal-wash);
-  font-weight: 600;
-}
-.appointment-stepper__step.is-active .appointment-stepper__step-number {
-  background: var(--clinical);
-  color: #fff;
-}
-.appointment-stepper__step.is-done {
-  color: var(--clinical);
-}
-.appointment-stepper__step.is-done .appointment-stepper__step-number {
-  background: var(--mint);
-  color: var(--ink);
-}
-.appointment-stepper__progress {
-  margin-left: auto;
-  color: var(--ink-2);
-  font-family: var(--font-label);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-}
-.appointment-stepper__progress-bar {
-  height: 3px;
-  margin-top: 14px;
-  background: var(--line);
-  overflow: hidden;
-}
-.appointment-stepper__progress-fill {
-  display: block;
-  height: 100%;
-  background: var(--signal);
-  transition: width 300ms var(--ease-precise);
-}
-.appointment-stepper__panel {
-  padding-top: clamp(20px, 3vw, 30px);
-}
-.appointment-stepper__panel h2 {
-  margin: 8px 0 10px;
-  font-family: var(--font-display);
-  font-size: clamp(24px, 3vw, 34px);
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1.15;
-  text-wrap: balance;
-}
-.appointment-stepper__panel > p {
-  color: var(--ink-2);
-  max-width: 58ch;
-}
-.appointment-stepper__options {
-  display: grid;
-  gap: 10px;
-  margin-top: 20px;
-}
-.appointment-stepper__option {
-  min-height: 56px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: 14px 18px;
-  text-align: left;
-  color: var(--ink);
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-}
-.appointment-stepper__option span {
-  color: var(--ink-2);
-  font-size: 13px;
-}
-.appointment-stepper__option:hover {
-  border-color: var(--clinical);
-}
-.appointment-stepper__option.is-active {
-  border-color: var(--clinical);
-  background: var(--signal-wash);
-  box-shadow: inset 3px 0 0 var(--clinical);
-}
-.appointment-stepper__fields {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 20px;
-}
-.appointment-stepper__field {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.appointment-stepper__field--wide {
-  grid-column: 1 / -1;
-}
-.appointment-stepper__field label {
-  font-size: 14px;
-  font-weight: 600;
-}
-.appointment-stepper__field label small {
-  color: var(--ink-2);
-  font-weight: 400;
-}
-.appointment-stepper__field input,
-.appointment-stepper__field select,
-.appointment-stepper__field textarea {
-  width: 100%;
-  min-height: 48px;
-  padding: 10px 12px;
-  color: var(--ink);
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  font: inherit;
-  font-size: 16px;
-}
-.appointment-stepper__field textarea {
-  min-height: 0;
-  resize: vertical;
-}
-.appointment-stepper__field input[aria-invalid="true"],
-.appointment-stepper__field select[aria-invalid="true"] {
-  border-color: var(--signal);
-}
-.appointment-stepper__error {
-  color: var(--signal-ink);
-  font-size: 13px;
-  font-weight: 600;
-}
-.appointment-stepper__consent {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin-top: 20px;
-  font-size: 14px;
-  line-height: 1.5;
-}
-.appointment-stepper__consent input {
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
-  margin-top: 2px;
-  accent-color: var(--clinical);
-}
-.appointment-stepper__nav {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 26px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-}
-
-.appointment-stepper__nav-btn {
-  min-height: 48px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 20px;
-  color: var(--ink);
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  font-weight: 600;
-}
-.appointment-stepper__nav-btn svg {
-  width: 18px;
-  height: 18px;
-}
-.appointment-stepper__nav-btn--next {
-  margin-left: auto;
-  color: #fff;
-  background: var(--clinical);
-  border-color: var(--clinical);
-}
-.appointment-stepper__nav-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-.appointment-stepper__check {
-  width: 72px;
-  height: 72px;
-}
-.appointment-stepper__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 20px;
-}
-.appointment-stepper .is-spinning {
-  animation: stepperSpin 1s linear infinite;
-}
-@keyframes stepperSpin {
-  to { transform: rotate(360deg); }
-}
-.contact-page__details {
-  position: sticky;
-  top: calc(var(--header-height) + 16px);
-  padding: clamp(20px, 3vw, 30px);
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-}
-.contact-page__details address {
-  margin: 16px 0 12px;
-  font-style: normal;
-  line-height: 1.6;
-}
-.contact-page__details > a {
-  display: block;
-  min-height: 44px;
-  padding: 10px 0;
-  color: var(--signal-ink);
-  font-weight: 600;
-}
-.contact-page__hours-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 9px 0;
-  border-top: 1px solid var(--line);
-  font-size: 14px;
-}
-.contact-page__hours-row span:last-child {
-  font-weight: 600;
-  white-space: nowrap;
-}
-@media (max-width: 1024px) {
-  .contact-page__layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .contact-page__details {
-    position: static;
-  }
-}
-@media (max-width: 640px) {
-  .appointment-stepper__fields {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .appointment-stepper__step-title {
-    display: none;
-  }
-  .appointment-stepper__step.is-active .appointment-stepper__step-title {
-    display: inline;
-  }
-  .appointment-stepper {
-    padding: 18px 16px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .appointment-stepper__progress-fill,
-  .appointment-stepper .is-spinning {
-    transition: none;
-    animation: none;
-  }
-}
 
 /* Mobile specialist cards: one full-width column, content-sized rows, readable copy. */
 @media (max-width: 760px) {
@@ -1804,31 +1363,6 @@ html[data-reduced-motion='true'] .site-header.menu-open .mobile-menu-actions { t
 }
 
 /* Reset desktop grid placements when editorial team cards stack at tablet width. */
-@media (max-width: 900px) {
-  .team-feature,
-  .team-feature:nth-of-type(odd),
-  .team-feature--2 {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-  }
-
-  .team-feature .team-feature__index,
-  .team-feature .team-feature__portrait,
-  .team-feature .team-feature__copy {
-    grid-column: 1;
-    grid-row: auto;
-    min-width: 0;
-    order: 0;
-  }
-
-  .team-feature .team-feature__portrait {
-    width: min(100%, 440px);
-  }
-
-  .team-feature .team-feature__copy {
-    width: 100%;
-  }
-}
 
 /* Keep the quick appointment form inside its card on phone sized screens.
    This layer loads after the legacy responsive rules, so the one-column layout
@@ -1888,32 +1422,3 @@ html[data-reduced-motion='true'] .site-header.menu-open .mobile-menu-actions { t
 
 /* Keep service rows readable on phones. The main editorial stylesheet is
    loaded after the legacy mobile rules, so this final layer owns the stack. */
-@media (max-width: 760px) {
-  .services-page .procedure-list > li {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-    align-items: start;
-    padding: 20px 0;
-  }
-
-  .services-page .procedure-list__media {
-    width: 100%;
-    aspect-ratio: 16 / 10;
-  }
-
-  .services-page .procedure-list__body,
-  .services-page .procedure-list__meta {
-    min-width: 0;
-  }
-
-  .services-page .procedure-list__body h3,
-  .services-page .procedure-list__body p {
-    overflow-wrap: normal;
-    word-break: normal;
-    hyphens: none;
-  }
-
-  .services-page .procedure-list__body p {
-    max-width: 68ch;
-  }
-}

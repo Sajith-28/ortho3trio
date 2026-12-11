@@ -7,7 +7,6 @@ export const motionTokens = {
   durationReveal: 0.8,
   durationSection: 1.1,
   durationHero: 1.6,
-  durationCurtain: 0.62,
   staggerLines: 0.08,
   staggerList: 0.06,
   staggerImages: 0.12,

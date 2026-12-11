@@ -19,6 +19,13 @@ export const doctorProfiles = [
     role: 'Clinical Lead of Arthroscopy & Sports Medicine at Dr. Rela Institute & Medical Centre; Visiting Professor at Sri Ramachandra Centre for Sports Science.',
     credentials: ['MS (Orth)', 'Fellowship in Arthroscopy & Sports Medicine (Germany & USA)'],
     focus: 'Knee, shoulder, ankle, wrist and hip arthroscopy and ligament reconstruction; personalised ACL/PCL reconstruction; shoulder arthroscopy and instability repair.',
+    summary: 'Treats sports and activity injuries of the knee, shoulder, ankle, wrist and hip, using arthroscopic (keyhole) surgery and ligament reconstruction where needed.',
+    treatmentFocus: [
+      'ACL and PCL ligament reconstruction, planned for each patient',
+      'Shoulder arthroscopy and repair for shoulder instability',
+      'Arthroscopy of the knee, shoulder, ankle, wrist and hip',
+      'Synthetic ligament surgery for suitable active patients',
+    ],
     achievements: ['Co-convener of the Indian Ligament Registry', '4,000+ ACL reconstructions and 2,000+ shoulder dislocation repairs', 'State-level field hockey and marathons', 'Work with synthetic ligament surgery and InSpace balloon implants'],
   },
   {
@@ -30,6 +37,13 @@ export const doctorProfiles = [
     role: 'Spine surgeon focused on minimally invasive and endoscopic methods where appropriate.',
     credentials: ['D.Ortho', 'DNB (Ortho)', 'FNB (Spine Surgery)', 'MNAMS'],
     focus: 'Minimally invasive and endoscopic spine surgery; spinal deformity.',
+    summary: 'Treats conditions of the spine, including disc problems, spinal fractures and spinal deformity, using minimally invasive and endoscopic surgery where appropriate.',
+    treatmentFocus: [
+      'Minimally invasive and endoscopic spine surgery',
+      'Disc surgery and disc replacement',
+      'Spinal deformity and spinal fracture correction',
+      'Computer-navigated spine procedures',
+    ],
     achievements: ['12+ years of focused experience; 1,500+ spine surgeries', '2009 APOA DePuy Spine Travelling Fellowship', 'Founded Total Spine', 'Experience with computer-navigated procedures'],
   },
   {
@@ -38,9 +52,16 @@ export const doctorProfiles = [
     imageAlt: 'Portrait of Dr. Ashok S. Gavaskar',
     imagePosition: 'center 18%',
     title: 'Joint Replacement & Trauma',
-    role: 'Clinical Lead of the Institute of Orthopaedics and Trauma at Rela Hospital; highlights revision joint replacements and complex pelvic trauma.',
+    role: 'Clinical Lead of the Institute of Orthopaedics and Trauma at Rela Hospital, with a focus on revision joint replacement and complex pelvic trauma.',
     credentials: ['MS (Orth)', 'FRCS (Glasg)', 'FACS'],
     focus: 'Hip, knee and shoulder replacement; trauma care and hip trauma reconstruction.',
+    summary: 'Treats worn or damaged hip, knee and shoulder joints with joint replacement, and leads care for fractures and complex trauma, including pelvic and hip injuries.',
+    treatmentFocus: [
+      'Total hip, knee and shoulder replacement',
+      'Revision (repeat) joint replacement',
+      'Minimally invasive anterior-approach hip replacement',
+      'Fracture care, complex pelvic trauma and hip trauma reconstruction',
+    ],
     achievements: ['20+ years of practice', 'Expertscape rankings', '2022 Economic Times Healthcare Award for National Orthopedic Surgeon of the Year', 'Member of the AO Trauma Asia-Pacific Expert Group', 'Expertise in minimally invasive anterior-approach hip replacement'],
   },
 ] as const;
@@ -52,6 +73,7 @@ export const serviceCategories = [
     number: '01',
     slug: 'sports-injury-arthroscopy',
     name: 'Sports Injury & Arthroscopy',
+    summary: 'Ligament, cartilage and joint injuries of the knee, shoulder and ankle, treated with arthroscopy and ligament reconstruction.',
     image: `${serviceImagesBase}sports-injury-arthroscopy.webp`,
     imageSrcSet: `${serviceImagesBase}sports-injury-arthroscopy-800.webp 800w, ${serviceImagesBase}sports-injury-arthroscopy.webp 1200w`,
     imageAlt: 'Orthopaedic clinician examining an active adult patient’s knee joint stability in a daylight clinic room.',
@@ -60,7 +82,9 @@ export const serviceCategories = [
     procedures: [
       {
         name: 'Sports Injury & Arthroscopy',
-        detail: 'ACL/PCL and multi-ligament reconstruction; shoulder arthroscopy and rotator cuff repair; cartilage restoration and sports rehabilitation.',
+        summary: 'Assessment and treatment of ligament, cartilage and joint injuries from sport or everyday activity, including arthroscopic (keyhole) surgery where needed.',
+        includes: ['ACL, PCL and multi-ligament reconstruction', 'Shoulder arthroscopy and rotator cuff repair', 'Cartilage restoration', 'Sports rehabilitation'],
+        audience: 'Athletes and active adults with knee, shoulder or ankle injuries.',
         slug: 'sports-injury-arthroscopy',
         region: 'knee' as const,
         image: `${serviceImagesBase}sports-injury-arthroscopy.webp`,
@@ -69,7 +93,10 @@ export const serviceCategories = [
       },
       {
         name: 'Synthetic Ligament Surgery',
-        detail: 'Jewel ACL(TM) and InternalBrace. The site says this approach was pioneered by Dr. Prakash in India and is reported to offer a faster recovery timeline for active patients.',
+        summary: 'Ligament reconstruction using synthetic ligament systems, Jewel ACL™ and InternalBrace, for suitable patients.',
+        includes: ['Jewel ACL™ synthetic ligament reconstruction', 'InternalBrace ligament surgery', 'Suitability checked at consultation'],
+        audience: 'Active patients with ligament injuries, where suitable after assessment.',
+        note: 'According to the practice, Dr. Prakash pioneered this approach in India, and it is reported to offer a faster recovery timeline for active patients. Outcomes vary.',
         slug: 'synthetic-ligament-surgery',
         region: 'knee' as const,
         image: `${serviceImagesBase}synthetic-ligament-surgery.webp`,
@@ -82,6 +109,7 @@ export const serviceCategories = [
     number: '02',
     slug: 'spine-care-surgery',
     name: 'Spine Care & Surgery',
+    summary: 'Disc problems, spinal fractures and spinal deformity, with minimally invasive options where appropriate.',
     image: `${serviceImagesBase}spine-care-surgery.webp`,
     imageSrcSet: `${serviceImagesBase}spine-care-surgery-800.webp 800w, ${serviceImagesBase}spine-care-surgery.webp 1200w`,
     imageAlt: 'Spine specialist reviewing a sagittal spinal MRI alongside an anatomical spine model in a hospital consultation room.',
@@ -90,7 +118,9 @@ export const serviceCategories = [
     procedures: [
       {
         name: 'Spine Care & Spine Surgery',
-        detail: 'Disc surgery and replacement; minimally invasive and endoscopic surgery; spinal fracture and deformity correction.',
+        summary: 'Assessment and surgical treatment for disc problems, spinal fractures and spinal deformity.',
+        includes: ['Disc surgery and disc replacement', 'Minimally invasive and endoscopic surgery', 'Spinal fracture treatment', 'Spinal deformity correction'],
+        audience: 'Patients with back or neck problems who need a spine specialist’s assessment.',
         slug: 'spine-care-surgery',
         region: 'spine' as const,
         image: `${serviceImagesBase}spine-care-surgery.webp`,
@@ -99,7 +129,10 @@ export const serviceCategories = [
       },
       {
         name: 'Minimally Invasive Spine Surgery',
-        detail: 'Smaller incisions and less muscle damage; day surgery or a 24-hour stay; computer-navigated surgery; used where clinically appropriate.',
+        summary: 'Spine surgery through smaller incisions with less muscle damage, used where clinically appropriate.',
+        includes: ['Smaller incisions and less muscle damage', 'Day surgery or a 24-hour stay, where suitable', 'Computer-navigated surgery'],
+        audience: 'Patients whose spine condition may suit a less invasive approach, decided after assessment.',
+        note: 'Length of stay and recovery depend on the procedure and the patient. Outcomes vary.',
         slug: 'minimally-invasive-spine-surgery',
         region: 'spine' as const,
         image: `${serviceImagesBase}minimally-invasive-spine-surgery.webp`,
@@ -112,6 +145,7 @@ export const serviceCategories = [
     number: '03',
     slug: 'joint-replacement-trauma',
     name: 'Joint Replacement & Trauma',
+    summary: 'Hip, knee and shoulder replacement, revision surgery, fracture care and complex cases.',
     image: `${serviceImagesBase}joint-replacement-trauma.webp`,
     imageSrcSet: `${serviceImagesBase}joint-replacement-trauma-800.webp 800w, ${serviceImagesBase}joint-replacement-trauma.webp 1200w`,
     imageAlt: 'Older adult patient walking steadily during post-operative physiotherapy rehabilitation alongside a clinician.',
@@ -120,7 +154,9 @@ export const serviceCategories = [
     procedures: [
       {
         name: 'Joint Replacement & Trauma',
-        detail: 'Total and revision hip, knee and shoulder replacement; outpatient anterior-approach hip replacement; trauma and fracture reconstruction.',
+        summary: 'Replacement of worn or damaged hip, knee and shoulder joints, and surgical care for fractures and injuries.',
+        includes: ['Total hip, knee and shoulder replacement', 'Revision (repeat) joint replacement', 'Outpatient anterior-approach hip replacement', 'Trauma and fracture reconstruction'],
+        audience: 'Patients considering joint replacement, and patients with fractures or injuries.',
         slug: 'joint-replacement-trauma',
         region: 'hip' as const,
         image: `${serviceImagesBase}joint-replacement-trauma.webp`,
@@ -129,7 +165,9 @@ export const serviceCategories = [
       },
       {
         name: 'Complex Orthopaedics',
-        detail: 'Limb lengthening and deformity correction; computer-assisted hip replacement; complex cases referred from elsewhere.',
+        summary: 'Care for complex limb and hip problems, including cases referred from other hospitals.',
+        includes: ['Limb lengthening and deformity correction', 'Computer-assisted hip replacement', 'Complex cases referred from elsewhere'],
+        audience: 'Patients with limb deformity, or complex problems referred by another doctor or hospital.',
         slug: 'complex-orthopaedics',
         region: 'hip' as const,
         image: `${serviceImagesBase}complex-orthopaedics.webp`,

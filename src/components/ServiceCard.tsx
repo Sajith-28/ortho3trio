@@ -57,7 +57,7 @@ export default function ServiceCard({ service }: { service: Service }) {
         </div>
       </div>
       <span className="home-service-row__arrow">
-        <span>Explore programme</span>
+        <span>Explore service</span>
         <Icon name="arrow" />
       </span>
     </Link>

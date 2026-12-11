@@ -41,7 +41,7 @@ function ServicesOverview() {
       <Container>
         <SectionHeader
           eyebrow="Services"
-          title="Specialist programmes across three disciplines."
+          title="Specialist services across three disciplines."
           id="home-services-title"
           description="Explore the services listed by the practice, or contact the clinic if you are unsure where to begin."
           cta={{ label: 'View all services', to: '/services' }}

@@ -13,6 +13,7 @@ import './styles.css';
 import './styles/foundation.css';
 import './styles/home-v2.css';
 import './styles/corrections.css';
+import './styles/pages.css';
 
 for (const href of [montserratRegular]) {
   const preload = document.createElement('link');

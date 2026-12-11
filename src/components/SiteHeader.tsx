@@ -179,7 +179,7 @@ export default function SiteHeader() {
                   setOpenDropdown(null);
                 }}
               >
-                <span className="nav-index">{item.number}</span>{item.label}
+                {item.label}
               </NavLink>;
 
               if (!dropdownKey) return <span className="nav-top-link" key={item.to}>{navLink}</span>;
@@ -251,7 +251,6 @@ export default function SiteHeader() {
                           to={entry.to}
                           onClick={() => { setMobileOpen(false); setOpenDropdown(null); }}
                         >
-                          <span className="nav-dropdown__number">{entry.number}</span>
                           <span className="nav-dropdown__copy">
                             <span className="nav-dropdown__label">{entry.label}</span>
                             <span className="nav-dropdown__detail">{entry.detail}</span>
@@ -280,7 +279,7 @@ export default function SiteHeader() {
             <a href={getWhatsAppHref()} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('whatsapp_tap', { placement: 'mobile-menu' })}>
               <WhatsAppIcon className="whatsapp-mark" /> WhatsApp
             </a>
-            <Link to="/#visit-us">Visit us</Link>
+            <Link to="/contact#clinic-location">Visit us</Link>
           </div>
         </nav>
       </Container>

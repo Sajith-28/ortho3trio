@@ -1,33 +1,64 @@
-import { useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { Link } from 'react-router-dom';
-import PracticeTeamImage from '../components/PracticeTeamImage';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import DoctorPortrait from '../components/DoctorPortrait';
 import Container from '../components/Container';
+import Icon from '../components/Icon';
+import PrimaryButton from '../components/PrimaryButton';
+import Reveal from '../components/Reveal';
 import Section from '../components/Section';
+import { contact, directionsHref } from '../content/contact';
+import { areaProblems, areaRegions, serviceGuides, visitSteps, type GuideStep } from '../content/guides';
+import { trackEvent } from '../motion/analytics';
 import { doctorProfiles, serviceCategories } from '../content/site';
 import { breadcrumbSchema, useSEO } from '../components/SEO';
 
-type IntroMedia = {
-  src: string;
-  srcSet?: string;
-  alt: string;
-};
+type Doctor = (typeof doctorProfiles)[number];
+type IntroMedia = { src: string; srcSet?: string; alt: string };
+type Crumb = { label: string; to: string };
 
-function PageIntro({ eyebrow, title, summary, media }: { eyebrow: string; title: string; summary: string; media?: IntroMedia }) {
+const base = import.meta.env.BASE_URL;
+const allServices = serviceCategories.flatMap((category) =>
+  category.procedures.map((procedure) => ({ ...procedure, category, lead: category.lead })),
+);
+const servicesLedBy = (doctor: Doctor) => allServices.filter((service) => service.lead.slug === doctor.slug);
+
+function Breadcrumbs({ items }: { items: Crumb[] }) {
   return (
-    <header className={`editorial-intro${media ? ' editorial-intro--split' : ''}`}>
-      <div className="editorial-intro__copy">
+    <nav className="page-crumbs" aria-label="Breadcrumb">
+      <ol>
+        {items.map((item) => (
+          <li key={item.to}>
+            <Link to={item.to}>{item.label}</Link>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+function PageIntro({ eyebrow, title, summary, media, crumbs, children }: {
+  eyebrow: string;
+  title: string;
+  summary?: string;
+  media?: IntroMedia;
+  crumbs?: Crumb[];
+  children?: ReactNode;
+}) {
+  return (
+    <header className={`page-intro${media ? ' page-intro--media' : ''}`}>
+      <div className="page-intro__copy">
+        {crumbs && <Breadcrumbs items={crumbs} />}
         <p className="eyebrow">{eyebrow}</p>
         <h1>{title}</h1>
-        <p>{summary}</p>
+        {summary && <p className="page-intro__summary">{summary}</p>}
+        {children && <div className="page-actions">{children}</div>}
       </div>
       {media && (
-        <figure className="editorial-intro__media">
+        <Reveal as="figure" variant="clip" className="page-intro__media" delay={0.18} duration={1.1}>
           <img
             src={media.src}
             srcSet={media.srcSet}
-            sizes="(max-width: 900px) calc(100vw - 32px), 540px"
+            sizes="(max-width: 900px) calc(100vw - 32px), 560px"
             alt={media.alt}
             width={1200}
             height={750}
@@ -35,20 +66,102 @@ function PageIntro({ eyebrow, title, summary, media }: { eyebrow: string; title:
             {...{ fetchpriority: 'high' }}
             decoding="async"
           />
-        </figure>
+        </Reveal>
       )}
     </header>
   );
 }
 
+/** A numbered page band: marker and heading on the left, content on the right. */
+function PageSection({ id, number, eyebrow, title, intro, children, className = '' }: {
+  id: string;
+  number: string;
+  eyebrow: string;
+  title: string;
+  intro?: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={`page-section${className ? ` ${className}` : ''}`} id={id} aria-labelledby={`${id}-title`}>
+      <Reveal className="page-section__head" duration={0.8}>
+        <p className="section-marker"><span>{number}</span>{eyebrow}</p>
+        <h2 id={`${id}-title`}>{title}</h2>
+        {intro && <p>{intro}</p>}
+      </Reveal>
+      <div className="page-section__body">{children}</div>
+    </section>
+  );
+}
+
+function CallLink({ placement }: { placement: string }) {
+  return (
+    <a className="btn-secondary" href={`tel:${contact.phoneHref}`} onClick={() => trackEvent('call_tap', { placement })}>
+      <Icon name="phone" />
+      Call {contact.phone}
+    </a>
+  );
+}
+
+/** Closing dark band shared by the content pages. */
+function HelpBand({ title, text }: { title: string; text: string }) {
+  return (
+    <section className="help-band" aria-labelledby="help-band-title">
+      <div className="help-band__inner">
+        <div>
+          <p className="eyebrow">Not sure where to start?</p>
+          <h2 id="help-band-title">{title}</h2>
+        </div>
+        <div className="help-band__copy">
+          <p>{text}</p>
+          <div className="page-actions">
+            <PrimaryButton to="/contact">Contact the clinic <Icon name="arrow" className="cta-icon" /></PrimaryButton>
+            <a className="btn-secondary btn-secondary--on-dark" href={`tel:${contact.phoneHref}`} onClick={() => trackEvent('call_tap', { placement: 'help-band' })}>
+              <Icon name="phone" />
+              {contact.phone}
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function FocusList({ items }: { items: readonly string[] }) {
+  return (
+    <ul className="focus-list">
+      {items.map((item) => (
+        <li key={item}>{item}</li>
+      ))}
+    </ul>
+  );
+}
+
+/** Numbered steps, one per row. */
+function StepList({ steps }: { steps: readonly GuideStep[] }) {
+  return (
+    <ol className="principle-list principle-list--single">
+      {steps.map((step, index) => (
+        <Reveal as="li" key={step.title} delay={index * 0.06} duration={0.8}>
+          <span className="principle-list__number">{`0${index + 1}`}</span>
+          <h3>{step.title}</h3>
+          <p>{step.text}</p>
+        </Reveal>
+      ))}
+    </ol>
+  );
+}
+
+const principles = [
+  { title: 'Sub-specialist care', text: 'Each surgeon concentrates on one area: sports injury and arthroscopy, spine, or joint replacement and trauma. You see the surgeon whose work matches your problem.' },
+  { title: 'Shared review', text: 'When a problem crosses specialties, the surgeons review it together and agree one plan.' },
+  { title: 'Hospital support in one place', text: 'Imaging, anaesthesia, physiotherapy and inpatient care are coordinated within Dr. Rela Institute & Medical Centre, Chromepet.' },
+  { title: 'Evidence first', text: 'Not every problem needs surgery. Options are discussed after an assessment, based on current evidence.' },
+  { title: 'Plain language', text: 'Your surgeon explains the diagnosis, the options and what recovery may involve, so you can make an informed choice.' },
+  { title: 'Second opinions welcome', text: 'If you have already been advised to have treatment elsewhere, bring your reports and imaging and the surgeon will review them with you.' },
+] as const;
+
 export function AboutPage() {
-  const differentiators = [
-    'True sub-specialisation.',
-    'Cross-consultation.',
-    'Coordinated imaging, anaesthesia, physiotherapy and inpatient care at Rela Hospital, Chromepet.',
-    'Evidence-first medicine.',
-    'Plans explained in plain language.',
-  ];
   useSEO({
     title: 'About Ortho3Trio | Orthopaedic specialists in Chromepet',
     description: 'Meet the three orthopaedic surgeons and learn how Ortho3Trio coordinates specialist care at Dr. Rela Institute & Medical Centre in Chromepet.',
@@ -56,67 +169,157 @@ export function AboutPage() {
     jsonLd: [breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'About', path: '/about' }])],
   });
   return (
-    <Container className="editorial-page about-page">
+    <Container className="content-page about-page">
       <PageIntro
         eyebrow="About Ortho3Trio"
-        title="Orthopaedic care from three focused specialists."
-        summary="Three senior surgeons formed Ortho3Trio at Dr. Rela Institute & Medical Centre. Each focuses on a defined area, with cross-consultation for cases that overlap."
+        title="Three orthopaedic specialists. One clinic in Chromepet."
+        summary="Ortho3Trio is a practice of three senior orthopaedic surgeons at Dr. Rela Institute & Medical Centre. Each leads one area of care, and they review overlapping cases together."
         media={{
-          src: `${import.meta.env.BASE_URL}images/practice/ortho3trio-team-wide-1200.webp`,
-          srcSet: `${import.meta.env.BASE_URL}images/practice/ortho3trio-team-wide-640.webp 640w, ${import.meta.env.BASE_URL}images/practice/ortho3trio-team-wide-1200.webp 1200w`,
+          src: `${base}images/practice/ortho3trio-team-wide-1200.webp`,
+          srcSet: `${base}images/practice/ortho3trio-team-wide-640.webp 640w, ${base}images/practice/ortho3trio-team-wide-1200.webp 1200w`,
           alt: 'The three Ortho3Trio surgeons in blue scrubs with Dr. Rela Institute & Medical Centre behind them.',
         }}
-      />
-      <section className="about-statement dark-panel" aria-labelledby="about-statement-title">
-        <p className="eyebrow">Our philosophy</p>
-        <h2 id="about-statement-title">Care should fit the life you want to return to.</h2>
-        <p>Orthopaedic care should not feel like a conveyor belt. Treatment should fit the patient's life and be delivered by the specialist best suited to the case.</p>
-      </section>
-      <section className="editorial-section" aria-labelledby="about-model-title">
-        <div className="editorial-section__label">
-          <p className="eyebrow">The model</p>
-          <h2 id="about-model-title">A shared care setting.</h2>
-        </div>
-        <ol className="numbered-list">
-          {differentiators.map((item, index) => (
-            <li key={item}>
-              <span>{`0${index + 1}`}</span>
-              <p>{item}</p>
-            </li>
+      >
+        <PrimaryButton to="/contact">Book an appointment <Icon name="arrow" className="cta-icon" /></PrimaryButton>
+        <a className="btn-secondary" href="#specialists">Meet the specialists <Icon name="arrowDown" /></a>
+      </PageIntro>
+
+      <PageSection
+        id="how-we-work"
+        number="01"
+        eyebrow="How we work"
+        title="One clinic, three areas of focus."
+        intro="Care should fit the life you want to return to. That starts with seeing the right specialist."
+      >
+        <ol className="principle-list">
+          {principles.map((item, index) => (
+            <Reveal as="li" key={item.title} delay={index * 0.06} duration={0.8}>
+              <span className="principle-list__number">{`0${index + 1}`}</span>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </Reveal>
           ))}
         </ol>
-      </section>
-      <figure className="about-team-visual">
-        <PracticeTeamImage className="about-team-visual__picture" alt="The three Ortho3Trio surgeons in blue scrubs with Dr. Rela Institute & Medical Centre behind them." />
-        <figcaption>
-          <span className="eyebrow">CHROMEPET / DR. RELA INSTITUTE &amp; MEDICAL CENTRE</span>
-          <span>Three orthopaedic specialists working in one hospital setting.</span>
-        </figcaption>
-      </figure>
-      <section className="editorial-section team-list" aria-labelledby="about-team-title">
-        <div className="editorial-section__label">
-          <p className="eyebrow">The specialists</p>
-          <h2 id="about-team-title">Different disciplines, one place to begin.</h2>
-        </div>
-        {doctorProfiles.map((doctor, index) => (
-          <article className={`team-feature team-feature--${index + 1}`} key={doctor.slug}>
-            <div className="team-feature__index" aria-hidden="true">
-              <span>{`0${index + 1}`}</span>
-              <small>{doctor.title}</small>
-            </div>
-            <DoctorPortrait className="profile-portrait team-feature__portrait" doctor={doctor} />
-            <div className="team-feature__copy">
-              <h3>{doctor.name}</h3>
-              <p>{doctor.focus}</p>
-              <div className="credential-list">{doctor.credentials.map((credential) => <span key={credential}>{credential}</span>)}</div>
-              <p className="team-feature__hours">Mon–Sat / {doctor.hours}</p>
-              <Link className="text-link" to={`/specialists/${doctor.slug}`}>
-                View profile <span aria-hidden="true">↗</span>
+      </PageSection>
+
+      <PageSection
+        id="what-we-treat"
+        className="page-section--stacked"
+        number="02"
+        eyebrow="What we treat"
+        title="Three areas of orthopaedic care."
+        intro="Find the area that matches your problem. Each one is led by the surgeon who specialises in it."
+      >
+        <ol className="area-list">
+          {serviceCategories.map((category, index) => (
+            <Reveal as="li" className="area-list__item" key={category.slug} delay={index * 0.08} duration={0.8}>
+              <span className="principle-list__number">{category.number}</span>
+              <h3>
+                <Link to={`/services#service-category-${category.number}`}>{category.name}</Link>
+              </h3>
+              <p className="area-list__regions">{areaRegions[category.slug]}</p>
+              <p>{category.summary}</p>
+              <p className="area-list__label" id={`area-problems-${category.number}`}>Common problems</p>
+              <ul className="focus-list" aria-labelledby={`area-problems-${category.number}`}>
+                {(areaProblems[category.slug] ?? []).map((item) => <li key={item}>{item}</li>)}
+              </ul>
+              <p className="area-list__lead">
+                Led by <Link to={`/specialists/${category.lead.slug}`}>{category.lead.name}</Link>
+              </p>
+            </Reveal>
+          ))}
+        </ol>
+      </PageSection>
+
+      <PageSection
+        id="specialists"
+        className="page-section--stacked"
+        number="03"
+        eyebrow="The specialists"
+        title="Who you will see."
+        intro="Each surgeon leads a defined area of orthopaedic care. Consultations are Monday to Saturday."
+      >
+        <div className="doctor-rows">
+          {doctorProfiles.map((doctor) => (
+            <Reveal as="article" className="doctor-row" key={doctor.slug} duration={0.8} aria-labelledby={`doctor-${doctor.slug}`}>
+              <Link className="doctor-row__portrait" to={`/specialists/${doctor.slug}`} tabIndex={-1} aria-hidden="true">
+                <Reveal as="div" variant="clip" className="media-reveal" delay={0.1} duration={1.1}>
+                  <DoctorPortrait className="portrait-frame" doctor={doctor} />
+                </Reveal>
               </Link>
-            </div>
-          </article>
-        ))}
-      </section>
+              <div className="doctor-row__main">
+                <p className="eyebrow">{doctor.title}</p>
+                <h3 id={`doctor-${doctor.slug}`}>
+                  <Link to={`/specialists/${doctor.slug}`}>{doctor.name}</Link>
+                </h3>
+                <p className="doctor-row__summary">{doctor.summary}</p>
+                <FocusList items={doctor.treatmentFocus} />
+              </div>
+              <div className="doctor-row__meta">
+                <dl>
+                  <div>
+                    <dt>Qualifications</dt>
+                    <dd>{doctor.credentials.join(' · ')}</dd>
+                  </div>
+                  <div>
+                    <dt>Consultation hours</dt>
+                    <dd>Mon–Sat, {doctor.hours}</dd>
+                  </div>
+                </dl>
+                <div className="doctor-row__links">
+                  <Link className="arrow-link" to={`/specialists/${doctor.slug}`}>
+                    View full profile <Icon name="arrow" />
+                  </Link>
+                  <Link className="arrow-link" to={`/contact?doctor=${doctor.slug}`}>
+                    Book with {doctor.name} <Icon name="arrow" />
+                  </Link>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </PageSection>
+
+      <PageSection
+        id="your-visit"
+        number="04"
+        eyebrow="Your visit"
+        title="What happens when you come in."
+        intro="You are seen at Dr. Rela Institute & Medical Centre, Chromepet, where tests, treatment and physiotherapy are also coordinated."
+      >
+        <StepList steps={visitSteps} />
+        <dl className="fact-grid">
+          <div>
+            <dt>Address</dt>
+            <dd>{contact.address}</dd>
+          </div>
+          <div>
+            <dt>Clinic hours</dt>
+            <dd>{contact.hours}</dd>
+          </div>
+          <div>
+            <dt>Phone</dt>
+            <dd><a href={`tel:${contact.phoneHref}`} onClick={() => trackEvent('call_tap', { placement: 'about-visit' })}>{contact.phone}</a></dd>
+          </div>
+          <div>
+            <dt>Email</dt>
+            <dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd>
+          </div>
+        </dl>
+        <div className="fact-grid__links">
+          <a className="arrow-link" href={directionsHref} target="_blank" rel="noopener noreferrer">
+            Get directions <Icon name="arrow" />
+          </a>
+          <Link className="arrow-link" to="/contact">
+            Request an appointment <Icon name="arrow" />
+          </Link>
+        </div>
+      </PageSection>
+
+      <HelpBand
+        title="The clinic team can direct your enquiry."
+        text="Describe your symptoms when you call or send a request, and the team will match you with the right specialist."
+      />
     </Container>
   );
 }
@@ -131,170 +334,362 @@ export function SpecialistPage() {
     jsonLd: [breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'About', path: '/about' }, ...(doctor ? [{ name: doctor.name, path: `/specialists/${doctor.slug}` }] : [])])],
   });
   if (!doctor) return <NotFoundPage />;
+  const services = servicesLedBy(doctor);
+  const others = doctorProfiles.filter((profile) => profile.slug !== doctor.slug);
   return (
-    <Container as="article" className="editorial-page specialist-page">
-      <PageIntro eyebrow="Specialist profile" title={doctor.name} summary={doctor.title} />
-      <div className="specialist-profile-layout">
-        <aside className="specialist-profile-layout__schedule">
-          <DoctorPortrait className="profile-portrait specialist-profile-layout__photo" doctor={doctor} />
-          <p className="eyebrow">Consultation hours</p>
-          <strong>Monday–Saturday</strong>
-          <span>{doctor.hours}</span>
-          <p>Dr. Rela Institute &amp; Medical Centre<br />Chromepet, Chennai</p>
+    <Container as="article" className="content-page profile-page">
+      <PageIntro
+        crumbs={[{ label: 'About', to: '/about' }, { label: 'Specialists', to: '/about#specialists' }]}
+        eyebrow={doctor.title}
+        title={doctor.name}
+        summary={doctor.summary}
+      />
+      <div className="profile-layout">
+        <aside className="profile-card" aria-label={`${doctor.name} consultation details`}>
+          <DoctorPortrait className="portrait-frame profile-card__portrait" doctor={doctor} />
+          <dl className="profile-card__facts">
+            <div>
+              <dt>Consultation hours</dt>
+              <dd><strong>Monday–Saturday</strong>{doctor.hours}</dd>
+            </div>
+            <div>
+              <dt>Location</dt>
+              <dd>Dr. Rela Institute &amp; Medical Centre, Chromepet, Chennai</dd>
+            </div>
+          </dl>
+          <PrimaryButton className="profile-card__book" to={`/contact?doctor=${doctor.slug}`}>
+            Book an appointment <Icon name="arrow" className="cta-icon" />
+          </PrimaryButton>
+          <CallLink placement="profile" />
         </aside>
-        <div className="specialist-profile-layout__body">
-          <section>
-            <p className="eyebrow">Credentials</p>
-            <ul className="credential-list credential-list--large">{doctor.credentials.map((credential) => <li key={credential}>{credential}</li>)}</ul>
-          </section>
-          <section>
-            <p className="eyebrow">Role</p>
+
+        <div className="profile-body">
+          <Reveal as="section" className="profile-block" aria-labelledby="profile-focus">
+            <h2 id="profile-focus">Treatment focus</h2>
+            <FocusList items={doctor.treatmentFocus} />
+          </Reveal>
+          <Reveal as="section" className="profile-block" aria-labelledby="profile-role">
+            <h2 id="profile-role">Current role</h2>
             <p>{doctor.role}</p>
-          </section>
-          <section>
-            <p className="eyebrow">Areas of focus</p>
-            <p>{doctor.focus}</p>
-          </section>
-          <section>
-            <p className="eyebrow">Experience and achievements</p>
-            <ul className="profile-achievements">{doctor.achievements.map((achievement) => <li key={achievement}>{achievement}</li>)}</ul>
-            <p className="claim-note">Profile details are presented as supplied by the practice and require clinic confirmation.</p>
-          </section>
-          <Link className="button-primary" to={`/contact?doctor=${doctor.slug}`}>
-            Book with {doctor.name} <span aria-hidden="true">↗</span>
-          </Link>
+          </Reveal>
+          <Reveal as="section" className="profile-block" aria-labelledby="profile-credentials">
+            <h2 id="profile-credentials">Qualifications</h2>
+            <ul className="credential-chips">
+              {doctor.credentials.map((credential) => <li key={credential}>{credential}</li>)}
+            </ul>
+          </Reveal>
+          <Reveal as="section" className="profile-block" aria-labelledby="profile-experience">
+            <h2 id="profile-experience">Experience and achievements</h2>
+            <ul className="plain-list">
+              {doctor.achievements.map((achievement) => <li key={achievement}>{achievement}</li>)}
+            </ul>
+            <p className="fine-print">Profile details are presented as supplied by the practice and are awaiting clinic confirmation.</p>
+          </Reveal>
+          {services.length > 0 && (
+            <Reveal as="section" className="profile-block" aria-labelledby="profile-services">
+              <h2 id="profile-services">Services led</h2>
+              <ul className="link-list">
+                {services.map((service) => (
+                  <li key={service.slug}>
+                    <Link to={`/services/${service.slug}`}>
+                      <span>
+                        <strong>{service.name}</strong>
+                        <small>{service.summary}</small>
+                      </span>
+                      <Icon name="arrow" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          )}
         </div>
       </div>
+
+      <nav className="related-band" aria-labelledby="other-specialists">
+        <h2 id="other-specialists">Other specialists</h2>
+        <ul className="link-list link-list--split">
+          {others.map((profile) => (
+            <li key={profile.slug}>
+              <Link to={`/specialists/${profile.slug}`}>
+                <span>
+                  <strong>{profile.name}</strong>
+                  <small>{profile.title}</small>
+                </span>
+                <Icon name="arrow" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </Container>
   );
 }
 
+/** Tracks which service category is in view, for the sticky contents list. */
+function useActiveSection(ids: readonly string[]) {
+  const [active, setActive] = useState(ids[0]);
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]) setActive(visible[0].target.id);
+      },
+      { rootMargin: '-30% 0px -60% 0px' },
+    );
+    ids.forEach((id) => {
+      const element = document.getElementById(id);
+      if (element) observer.observe(element);
+    });
+    return () => observer.disconnect();
+  }, [ids]);
+  return active;
+}
+
+const categoryIds = serviceCategories.map((category) => `service-category-${category.number}`);
+
 export function ServicesPage() {
-  const [active, setActive] = useState(0);
-  const sectionIds = serviceCategories.map((item) => `service-category-${item.number}`);
+  const active = useActiveSection(categoryIds);
   useSEO({
     title: 'Orthopaedic Services | Ortho3Trio Chromepet',
     description: 'Explore sports injury and arthroscopy, spine care and surgery, and joint replacement and trauma services at Ortho3Trio in Chromepet.',
     path: '/services',
     jsonLd: [breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Services', path: '/services' }])],
   });
-  const servicesHeroImageBase = `${import.meta.env.BASE_URL}images/services/orthopaedic-consultation`;
+  const heroImage = `${base}images/services/orthopaedic-consultation`;
   return (
-    <Container className="editorial-page services-page">
+    <Container className="content-page services-page">
       <PageIntro
         eyebrow="Services"
-        title="Specialist programmes across three disciplines."
-        summary="Orthopaedic consultations across sports injury, spine care, joint replacement and trauma at one clinic."
+        title="Six services across three specialties."
+        summary="Each service is led by the surgeon who specialises in it. Choose an area to see what it covers and who you will see."
         media={{
-          src: `${servicesHeroImageBase}.webp`,
-          srcSet: `${servicesHeroImageBase}-800.webp 800w, ${servicesHeroImageBase}.webp 1200w`,
+          src: `${heroImage}.webp`,
+          srcSet: `${heroImage}-800.webp 800w, ${heroImage}.webp 1200w`,
           alt: 'Orthopaedic specialist discussing a joint treatment plan with a patient in a bright consultation room.',
         }}
       />
-      <div className="services-layout">
-        <aside className="services-sidebar" aria-label="Service categories">
-          <p className="eyebrow">SERVICE AREAS</p>
-          {serviceCategories.map((category, index) => (
-            <a
-              href={`#service-category-${category.number}`}
-              className={active === index ? 'is-active' : ''}
-              key={category.number}
-              aria-current={active === index ? 'location' : undefined}
-              onMouseEnter={() => setActive(index)}
-            >
-              <span>{category.number}</span>
-              {category.name}
-            </a>
-          ))}
-          <p>Each enquiry is matched with the relevant specialist for assessment.</p>
-        </aside>
-        <div className="services-categories">
+      <div className="services-index">
+        <nav className="services-index__nav" aria-label="Service areas">
+          <p className="eyebrow">Service areas</p>
+          <ol>
+            {serviceCategories.map((category, index) => (
+              <li key={category.number}>
+                <a href={`#${categoryIds[index]}`} aria-current={active === categoryIds[index] ? 'true' : undefined}>
+                  <span>{category.number}</span>
+                  {category.name}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <div className="services-index__list">
           {serviceCategories.map((category, categoryIndex) => (
-            <section className="service-category" id={sectionIds[categoryIndex]} key={category.number} onMouseEnter={() => setActive(categoryIndex)} aria-labelledby={`service-title-${category.number}`}>
-              <p className="eyebrow">{category.number} / {category.name}</p>
-              <h2 id={`service-title-${category.number}`}>{category.name}</h2>
-              <p className="service-category__lead">Lead surgeon / <Link to={`/specialists/${category.lead.slug}`}>{category.lead.name}</Link></p>
-              <ol className="procedure-list">
+            <section className="service-area" id={categoryIds[categoryIndex]} key={category.number} aria-labelledby={`service-area-${category.number}`}>
+              <Reveal as="header" className="service-area__head" duration={0.8}>
+                <p className="section-marker"><span>{category.number}</span>Service area</p>
+                <h2 id={`service-area-${category.number}`}>{category.name}</h2>
+                <p>{category.summary}</p>
+                <p className="service-area__problems">
+                  <strong>Common problems:</strong> {(areaProblems[category.slug] ?? []).join(' · ')}
+                </p>
+                <Link className="lead-chip" to={`/specialists/${category.lead.slug}`}>
+                  <DoctorPortrait className="lead-chip__portrait" doctor={category.lead} />
+                  <span>
+                    <small>Lead surgeon</small>
+                    <strong>{category.lead.name}</strong>
+                  </span>
+                </Link>
+              </Reveal>
+              <ol className="service-rows">
                 {category.procedures.map((procedure, index) => (
-                  <li key={procedure.slug} onMouseEnter={() => setActive(categoryIndex)}>
-                    <Link className="procedure-list__media" to={`/services/${procedure.slug}`} aria-label={`View ${procedure.name}`}>
+                  <Reveal as="li" className="service-row" key={procedure.slug} delay={index * 0.12} duration={0.8}>
+                    <Link className="service-row__media" to={`/services/${procedure.slug}`} tabIndex={-1} aria-hidden="true">
+                      <Reveal as="div" variant="clip" className="media-reveal" delay={0.12} duration={1.1}>
                       <img
                         src={procedure.image}
                         srcSet={procedure.imageSrcSet}
-                        sizes="(max-width: 700px) calc(100vw - 32px), 240px"
-                        alt={procedure.imageAlt}
+                        sizes="(max-width: 700px) calc(100vw - 32px), 260px"
+                        alt=""
                         width={1200}
                         height={750}
                         loading="lazy"
                         decoding="async"
                       />
+                      </Reveal>
                     </Link>
-                    <div className="procedure-list__body">
-                      <div className="procedure-list__meta">
-                        <span className="procedure-list__number">{category.number}.{index + 1}</span>
-                        <span className="procedure-list__region">{procedure.region}</span>
-                      </div>
+                    <div className="service-row__body">
+                      <span className="service-row__number">{category.number}.{index + 1}</span>
                       <h3><Link to={`/services/${procedure.slug}`}>{procedure.name}</Link></h3>
-                      <p>{procedure.detail}</p>
+                      <p>{procedure.summary}</p>
+                      <ul className="tag-list" aria-label={`${procedure.name} includes`}>
+                        {procedure.includes.map((item) => <li key={item}>{item}</li>)}
+                      </ul>
+                      <p className="service-row__audience"><strong>Who it is for:</strong> {procedure.audience}</p>
+                      <Link className="arrow-link" to={`/services/${procedure.slug}`} aria-label={`About ${procedure.name}`}>
+                        About this service <Icon name="arrow" />
+                      </Link>
                     </div>
-                  </li>
+                  </Reveal>
                 ))}
               </ol>
-              <Link className="text-link" to={`/contact?doctor=${category.lead.slug}`}>
-                Book with {category.lead.name} <span aria-hidden="true">↗</span>
-              </Link>
             </section>
           ))}
         </div>
       </div>
-      <section className="cross-specialty dark-panel">
-        <p className="eyebrow">Across specialties</p>
-        <h2>Injury crossing specialties?</h2>
-        <p>Your case is reviewed jointly, in one facility, with one unified plan.</p>
-        <Link className="button-light" to="/contact">
-          Not sure which service you need? <span aria-hidden="true">↗</span>
-        </Link>
-      </section>
+      <HelpBand
+        title="Not sure which service you need?"
+        text="Tell the clinic about your symptoms and the team will direct you to the right specialist. Problems that cross specialties are reviewed by the surgeons together."
+      />
     </Container>
   );
 }
 
 export function ServiceDetailPage() {
   const { slug = '' } = useParams();
-  const service = serviceCategories.flatMap((category) => category.procedures.map((procedure) => ({ ...procedure, category, lead: category.lead }))).find((item) => item.slug === slug);
+  const service = allServices.find((item) => item.slug === slug);
   useSEO({
     title: service ? `${service.name} | Ortho3Trio` : 'Service | Ortho3Trio',
-    description: service ? `${service.name} consultations at Ortho3Trio, Dr. Rela Institute & Medical Centre, Chromepet.` : 'This service page is not available.',
+    description: service ? `${service.summary} ${service.name} at Ortho3Trio, Dr. Rela Institute & Medical Centre, Chromepet.` : 'This service page is not available.',
     path: service ? `/services/${slug}` : '/services',
     jsonLd: [breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Services', path: '/services' }, ...(service ? [{ name: service.name, path: `/services/${slug}` }] : [])])],
   });
   if (!service) return <NotFoundPage />;
+  const lead = service.lead;
+  const guide = serviceGuides[service.slug];
+  const related = allServices.filter((item) => item.category.slug === service.category.slug && item.slug !== service.slug);
   return (
-    <Container as="article" className="editorial-page service-detail-page">
-      <PageIntro eyebrow={service.category.name} title={service.name} summary={service.detail} />
-      <div className="service-detail-layout">
-        <figure className="service-detail-media">
-          <img src={service.image} srcSet={service.imageSrcSet} sizes="(max-width: 900px) calc(100vw - 32px), 520px" alt={service.imageAlt} width={1200} height={750} loading="eager" decoding="async" />
-        </figure>
-        <div className="service-detail-specialist">
-          <p className="eyebrow">Lead surgeon</p>
-          <h2>{service.lead.name}</h2>
-          <p>{service.lead.focus}</p>
-          <Link className="text-link" to={`/specialists/${service.lead.slug}`}>
-            Read specialist profile <span aria-hidden="true">↗</span>
-          </Link>
-          <div className="service-detail-note">
-            <strong>Clinical assessment</strong>
-            <p>The appropriate options depend on an individual assessment. Your surgeon will discuss what may be suitable for you.</p>
-          </div>
-          <Link className="button-primary" to={`/contact?doctor=${service.lead.slug}`}>
-            Book with {service.lead.name} <span aria-hidden="true">↗</span>
-          </Link>
+    <Container as="article" className="content-page service-page">
+      <PageIntro
+        crumbs={[{ label: 'Services', to: '/services' }, { label: service.category.name, to: `/services#service-category-${service.category.number}` }]}
+        eyebrow={service.category.name}
+        title={service.name}
+        summary={service.summary}
+        media={{ src: service.image, srcSet: service.imageSrcSet, alt: service.imageAlt }}
+      >
+        <PrimaryButton to={`/contact?doctor=${lead.slug}`}>Book with {lead.name} <Icon name="arrow" className="cta-icon" /></PrimaryButton>
+      </PageIntro>
+
+      <div className="service-layout">
+        <div className="service-layout__main">
+          {guide && (
+            <Reveal as="section" className="profile-block" aria-labelledby="service-overview">
+              <h2 id="service-overview">Overview</h2>
+              <div className="prose">
+                {guide.overview.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+              </div>
+            </Reveal>
+          )}
+          {guide && (
+            <Reveal as="section" className="profile-block" aria-label="Problems and warning signs">
+              <div className="guide-pair">
+                <div>
+                  <h2 id="service-conditions">{guide.conditionsTitle}</h2>
+                  <FocusList items={guide.conditions} />
+                </div>
+                <div>
+                  <h2 id="service-signs">{guide.signsTitle}</h2>
+                  <FocusList items={guide.signs} />
+                </div>
+              </div>
+              {guide.urgent && (
+                <aside className="notice notice--urgent" aria-label="When to seek emergency care">
+                  <strong>When to seek emergency care</strong>
+                  <p>{guide.urgent}</p>
+                </aside>
+              )}
+            </Reveal>
+          )}
+          <Reveal as="section" className="profile-block" aria-label="Service scope">
+            <div className="guide-pair">
+              <div>
+                <h2 id="service-includes">What this service includes</h2>
+                <FocusList items={service.includes} />
+              </div>
+              <div>
+                <h2 id="service-audience">Who it is for</h2>
+                <p>{service.audience}</p>
+                {'note' in service && <p className="fine-print">{service.note}</p>}
+              </div>
+            </div>
+          </Reveal>
+          {guide && (
+            <Reveal as="section" className="profile-block" aria-labelledby="service-steps">
+              <h2 id="service-steps">What to expect</h2>
+              <StepList steps={guide.steps} />
+            </Reveal>
+          )}
+          {guide && (
+            <Reveal as="section" className="profile-block" aria-label="Preparing for your appointment">
+              <div className="guide-pair">
+                <div>
+                  <h2 id="service-prepare">What to bring</h2>
+                  <FocusList items={guide.prepare} />
+                </div>
+                <div>
+                  <h2 id="service-questions">Questions to ask your surgeon</h2>
+                  <FocusList items={guide.questions} />
+                </div>
+              </div>
+            </Reveal>
+          )}
+          <aside className="notice" aria-label="Clinical assessment">
+            <strong>Clinical assessment comes first</strong>
+            <p>This page is general information. The right option depends on an individual assessment, and your surgeon will explain what may be suitable for you. Outcomes vary.</p>
+          </aside>
         </div>
+
+        <aside className="profile-card" aria-labelledby="service-lead">
+          <p className="eyebrow">Lead surgeon</p>
+          <div className="profile-card__person">
+            <DoctorPortrait className="lead-chip__portrait lead-chip__portrait--large" doctor={lead} />
+            <div>
+              <h2 id="service-lead">{lead.name}</h2>
+              <p>{lead.title}</p>
+            </div>
+          </div>
+          <p className="profile-card__summary">{lead.summary}</p>
+          <dl className="profile-card__facts">
+            <div>
+              <dt>Consultation hours</dt>
+              <dd>Mon–Sat, {lead.hours}</dd>
+            </div>
+          </dl>
+          <PrimaryButton className="profile-card__book" to={`/contact?doctor=${lead.slug}`}>
+            Book an appointment <Icon name="arrow" className="cta-icon" />
+          </PrimaryButton>
+          <Link className="arrow-link" to={`/specialists/${lead.slug}`}>
+            Read full profile <Icon name="arrow" />
+          </Link>
+        </aside>
       </div>
-      <Link className="text-link" to="/services">
-        ← Back to all services <span aria-hidden="true">↗</span>
-      </Link>
+
+      <nav className="related-band" aria-labelledby="related-services">
+        <h2 id="related-services">Also in {service.category.name}</h2>
+        <ul className="link-list link-list--split">
+          {related.map((item) => (
+            <li key={item.slug}>
+              <Link to={`/services/${item.slug}`}>
+                <span>
+                  <strong>{item.name}</strong>
+                  <small>{item.summary}</small>
+                </span>
+                <Icon name="arrow" />
+              </Link>
+            </li>
+          ))}
+          <li>
+            <Link to="/services">
+              <span>
+                <strong>All services</strong>
+                <small>Sports injury, spine, and joint replacement and trauma.</small>
+              </span>
+              <Icon name="arrow" />
+            </Link>
+          </li>
+        </ul>
+      </nav>
     </Container>
   );
 }
@@ -307,9 +702,9 @@ export function LegalPage({ kind }: { kind: 'privacy' | 'terms' | 'medical-discl
   }[kind];
   useSEO({ title: `${data.title} | Ortho3Trio`, description: data.description, path: `/${kind}` });
   return (
-    <Container as="article" className="editorial-page legal-page">
-      <PageIntro eyebrow="Clinic information" title={data.title} summary="Draft: to be reviewed by the clinic." />
-      <p className="draft-note">Draft: to be reviewed by the clinic.</p>
+    <Container as="article" className="content-page legal-copy">
+      <PageIntro eyebrow="Clinic information" title={data.title} summary={data.description} />
+      <p className="draft-badge">Draft: to be reviewed by the clinic.</p>
       {kind === 'privacy' && (
         <>
           <h2>Information you choose to send</h2>
@@ -345,13 +740,14 @@ export function NotFoundPage() {
   useSEO({ title: 'Page not found | Ortho3Trio', description: 'This page is not available. Return to Ortho3Trio home or contact the clinic.', path: '/404' });
   return (
     <Section spacing="none" className="not-found-section">
-      <Container className="not-found-page">
-        <p className="eyebrow">404 / PAGE NOT FOUND</p>
+      <Container className="not-found">
+        <p className="eyebrow">404 / Page not found</p>
         <h1>This page isn't available.</h1>
         <p>Return to the Ortho3Trio home page or contact the clinic for help.</p>
-        <Link className="button-primary" to="/">
-          Return home <span aria-hidden="true">↗</span>
-        </Link>
+        <div className="page-actions">
+          <PrimaryButton to="/">Return home <Icon name="arrow" className="cta-icon" /></PrimaryButton>
+          <Link className="btn-secondary" to="/contact">Contact the clinic</Link>
+        </div>
       </Container>
     </Section>
   );

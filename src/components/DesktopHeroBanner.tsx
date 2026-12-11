@@ -44,16 +44,15 @@ const slides: readonly Slide[] = [
   },
 ] as const;
 
-const AUTOPLAY_MS = 6000;
+/** The banner changes slide on its own every 3 seconds (paused on hover or focus, off with reduced motion). */
+const AUTOPLAY_MS = 3000;
 
 export default function DesktopHeroBanner() {
   const { reducedMotion } = useReducedMotion();
   const { runtime, ready, scrollToElement } = useMotionRuntime();
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const progressRef = useRef<HTMLDivElement>(null);
   const slideRefs = useRef<Array<HTMLImageElement | null>>([]);
   const autoplayRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const pointerStartRef = useRef<{ pointerId: number; x: number; y: number } | null>(null);
@@ -69,44 +68,23 @@ export default function DesktopHeroBanner() {
   }, []);
   const prev = () => goTo(active - 1);
 
-  const restartAnimations = useCallback(() => {
-    if (!ready || !runtime || reducedMotion) return undefined;
-    const { gsap } = runtime;
-
-    // Keep the supplied posters static so their embedded faces and wordmarks
-    // remain undistorted during slide changes.
-    const img = slideRefs.current[active];
-    if (img) gsap.set(img, { clearProps: 'transform' });
-
-    const bar = progressRef.current;
-    if (!bar) return undefined;
-
-    gsap.set(bar, { scaleX: 0, transformOrigin: 'left center' });
-    return gsap.to(bar, {
-      scaleX: 1,
-      duration: AUTOPLAY_MS / 1000,
-      ease: 'none',
-      paused: paused || hovered || focused,
-    });
-  }, [active, ready, runtime, reducedMotion, paused, hovered, focused]);
-
-  // Advance the slide and restart its progress tween.
+  // Keep the supplied posters static so their embedded faces and wordmarks
+  // remain undistorted during slide changes.
   useEffect(() => {
-    const tween = restartAnimations();
-    return () => {
-      tween?.kill();
-    };
-  }, [active, restartAnimations]);
+    if (!ready || !runtime || reducedMotion) return;
+    const img = slideRefs.current[active];
+    if (img) runtime.gsap.set(img, { clearProps: 'transform' });
+  }, [active, ready, runtime, reducedMotion]);
 
   // Autoplay clock.
   useEffect(() => {
-    if (reducedMotion || paused || hovered || focused) return;
+    if (reducedMotion || hovered || focused) return;
     autoplayRef.current = window.setInterval(next, AUTOPLAY_MS);
     return () => {
       if (autoplayRef.current) window.clearInterval(autoplayRef.current);
       autoplayRef.current = null;
     };
-  }, [active, paused, hovered, focused, reducedMotion, next]);
+  }, [active, hovered, focused, reducedMotion, next]);
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     // Swipes start on the image; presses on the carousel controls must keep their
@@ -183,6 +161,7 @@ export default function DesktopHeroBanner() {
               aria-roledescription="slide"
               aria-label={`${index + 1} of ${slides.length}`}
               aria-hidden={index !== active}
+              style={{ '--hero-backdrop': `url("${base}${item.image.replace('.webp', '-800.webp')}")` } as CSSProperties}
             >
               <picture>
                 <source
@@ -211,55 +190,6 @@ export default function DesktopHeroBanner() {
               </picture>
             </div>
           ))}
-          <div className="home-hero__controls">
-            <button
-              type="button"
-              className="home-hero__control home-hero__control--prev"
-              onClick={prev}
-              aria-label="Previous image"
-            >
-              <Icon name="chevronLeft" />
-            </button>
-            <div className="home-hero__control-group">
-              <div className="home-hero__progress-wrap" aria-hidden="true">
-                <div ref={progressRef} className="home-hero__progress" />
-              </div>
-              <div className="home-hero__dots" role="tablist" aria-label="Choose a featured image">
-                {slides.map((_, index) => (
-                  <button
-                    key={index}
-                    type="button"
-                    role="tab"
-                    aria-selected={index === active}
-                    aria-controls={`hero-slide-${index}`}
-                    aria-label={`Show slide ${index + 1} of ${slides.length}`}
-                    className={index === active ? 'is-active' : undefined}
-                    onClick={() => goTo(index)}
-                  />
-                ))}
-              </div>
-              <span className="home-hero__counter" aria-live="polite">
-                {`0${active + 1}`}<span aria-hidden="true"> / </span>{`0${slides.length}`}
-              </span>
-              <button
-                type="button"
-                className={`home-hero__control home-hero__control--pause${paused ? ' is-paused' : ''}`}
-                onClick={() => setPaused((p) => !p)}
-                aria-label={paused ? 'Resume automatic rotation' : 'Pause automatic rotation'}
-                aria-pressed={paused}
-              >
-                <Icon name={paused ? 'play' : 'pause'} />
-              </button>
-            </div>
-            <button
-              type="button"
-              className="home-hero__control home-hero__control--next"
-              onClick={next}
-              aria-label="Next image"
-            >
-              <Icon name="chevronRight" />
-            </button>
-          </div>
         </div>
         <div className="home-hero__copy">
           <p className="eyebrow home-hero__eyebrow">{slide.eyebrow}</p>

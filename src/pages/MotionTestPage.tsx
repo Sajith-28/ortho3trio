@@ -19,7 +19,7 @@ export default function MotionTestPage() {
         Motion, with a clear off switch.
       </h1>
       <p className="motion-test-intro">
-        This route exercises the scroll reveal, magnetic link, split line heading, route curtain and shared title transition.
+        This route exercises the scroll reveal, magnetic link, split line heading, route logo drop and shared title transition.
       </p>
 
       <div className={`motion-runtime-status${reducedMotion ? ' is-reduced' : ''}`} role="status" aria-live="polite">

@@ -17,6 +17,15 @@
   --night-2: #102A43;
   --mint: #A8DADD;
 
+  /* Logo colours. Teal is the logo's "Ortho"; coral is its "trio". The site keeps
+     --clinical/--signal for interactive teal; coral is a non-interactive accent.
+     --brand-coral is 3.7:1 on bone, so it is for rules only; use --brand-coral-ink
+     (4.9:1 on bone, 5.5:1 on white) for any coral text. */
+  --brand-teal: #007878;
+  --brand-coral: #C3604B;
+  --brand-coral-ink: #A84E3B;
+  --brand-coral-on-dark: #E8A08F;
+
   --font-display: 'Montserrat', 'Noto Sans Tamil', Arial, sans-serif;
   --font-body: 'Montserrat', 'Noto Sans Tamil', Arial, sans-serif;
   --font-label: 'Montserrat', 'Noto Sans Tamil', Arial, sans-serif;
@@ -33,7 +42,6 @@
   --duration-reveal: 800ms;
   --duration-section: 1100ms;
   --duration-hero: 1600ms;
-  --duration-curtain: 620ms;
   --stagger-lines: 80ms;
   --stagger-list: 60ms;
   --stagger-images: 120ms;

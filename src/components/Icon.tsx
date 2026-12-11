@@ -2,7 +2,7 @@ import type { ReactNode, SVGProps } from 'react';
 
 export type IconName =
   | 'arrow' | 'arrowDown' | 'chevronLeft' | 'chevronRight' | 'play' | 'pause'
-  | 'phone' | 'message' | 'pin' | 'clock' | 'calendar'
+  | 'phone' | 'message' | 'mail' | 'pin' | 'clock' | 'calendar'
   | 'spine' | 'shoulder' | 'hip' | 'knee' | 'ankle'
   | 'sport' | 'joint' | 'care' | 'clipboard' | 'scan' | 'recovery'
   | 'check' | 'loader';
@@ -16,6 +16,7 @@ const paths: Record<IconName, ReactNode> = {
   pause: <><rect x="7" y="6" width="3.5" height="12" rx="0.5" fill="currentColor" stroke="none"/><rect x="13.5" y="6" width="3.5" height="12" rx="0.5" fill="currentColor" stroke="none"/></>,
   phone: <path d="M7 3h3l2 5-2 1.5a14 14 0 0 0 4.5 4.5L16 12l5 2v3c0 1.1-.9 2-2 2A16 16 0 0 1 5 5c0-1.1.9-2 2-2Z"/>,
   message: <><path d="M20 11.5a7.5 7.5 0 0 1-11 6.7L4 20l1.3-4A7.5 7.5 0 1 1 20 11.5Z"/><path d="M9 9.2c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.8 1.8c.1.2 0 .4-.1.6l-.5.6c-.2.2-.2.4 0 .7.4.7 1 1.3 1.7 1.7.3.2.5.2.7 0l.7-.7c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.4.5 0 .4-.2 1.1-.7 1.5-.5.5-1.2.7-2 .6-1-.1-2.2-.6-3.4-1.7-1.5-1.3-2.4-3-2.5-4.1-.1-.8.2-1.3.6-1.7Z"/></>,
+  mail: <><rect x="3.5" y="5.5" width="17" height="13" rx="1"/><path d="m4 7 8 6 8-6"/></>,
   pin: <><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.2"/></>,
   clock: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></>,
   calendar: <><rect x="4" y="5" width="16" height="15" rx="1"/><path d="M8 3v4M16 3v4M4 9h16"/></>,
