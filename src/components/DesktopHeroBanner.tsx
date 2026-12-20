@@ -177,7 +177,7 @@ export default function DesktopHeroBanner() {
                   srcSet={`${base}${item.image.replace('.webp', '-800.webp')} 800w, ${base}${item.image.replace('.webp', '-1200.webp')} 1200w, ${base}${item.image} 1600w`}
                   sizes="100vw"
                   width="1600"
-                  height="900"
+                  height="1200"
                   style={{
                     '--hero-image-position': item.objectPosition,
                   } as CSSProperties}
