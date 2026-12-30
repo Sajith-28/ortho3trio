@@ -6,6 +6,7 @@ import { trackEvent } from '../motion/analytics';
 import Container from './Container';
 import Icon from './Icon';
 import Section from './Section';
+import SectionLink from './SectionLink';
 import WhatsAppIcon from './WhatsAppIcon';
 
 type FormErrors = { name?: string; phone?: string; concern?: string; date?: string; time?: string; consent?: string };
@@ -125,7 +126,7 @@ export default function AppointmentCard() {
               <span className="quick-request__submit-label">{status === 'sending' ? 'Sending request…' : status === 'success' ? 'Send another request' : 'Request an appointment'}</span>
               <Icon name={status === 'sending' ? 'loader' : status === 'success' ? 'check' : 'arrow'} className={status === 'sending' ? 'is-spinning' : undefined} />
             </button>
-            <p className="quick-request__full-link">Prefer the full form? <Link to="/contact#appointment-form">Open contact page</Link></p>
+            <p className="quick-request__full-link">Prefer the full form? <SectionLink to="/contact" section="appointment-form">Open contact page</SectionLink></p>
           </form>
         </div>
       </div>

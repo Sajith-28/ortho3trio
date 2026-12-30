@@ -26,13 +26,14 @@ const LOGO_PIECES = ['ortho', 'three', 'trio'] as const;
 export default function PageTransition({ children }: PropsWithChildren) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { runtime, ready, reducedMotion, scrollToTop } = useMotionRuntime();
+  const { runtime, ready, reducedMotion, scrollToTop, scrollToElement } = useMotionRuntime();
   const { reducedMotion: prefersReduced } = useReducedMotion();
 
   const [phase, setPhase] = useState<Phase>('idle');
   const dropRef = useRef<HTMLDivElement>(null);
   const routeRef = useRef<HTMLDivElement>(null);
   const pendingPathRef = useRef<string | null>(null);
+  const pendingSectionRef = useRef<string | undefined>(undefined);
 
   const locationKey = `${location.pathname}${location.search}${location.hash}`;
   const shouldAnimate = ready && !prefersReduced && !reducedMotion;
@@ -52,7 +53,10 @@ export default function PageTransition({ children }: PropsWithChildren) {
 
     const finish = () => {
       pendingPathRef.current = null;
-      if (destination) navigate(destination, { replace: false });
+      if (destination) {
+        const section = pendingSectionRef.current;
+        navigate(destination, { replace: false, state: section ? { section } : null });
+      }
       setPhase('enter');
     };
 
@@ -155,7 +159,21 @@ export default function PageTransition({ children }: PropsWithChildren) {
     const anchor = event.target.closest('a[href]');
     if (!(anchor instanceof HTMLAnchorElement)) return;
     if (anchor.target === '_blank' || anchor.hasAttribute('download')) return;
-    if (anchor.getAttribute('href')?.startsWith('#')) return;
+    const href = anchor.getAttribute('href') ?? '';
+    if (href.startsWith('#')) {
+      // Move within the page without adding "#..." to the address.
+      const target = document.getElementById(href.slice(1));
+      if (!target && href !== '#top') return;
+      event.preventDefault();
+      if (!target) {
+        scrollToTop();
+        return;
+      }
+      if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+      scrollToElement(target);
+      return;
+    }
 
     const destination = new URL(anchor.href, window.location.href);
     if (destination.origin !== window.location.origin) return;
@@ -169,6 +187,7 @@ export default function PageTransition({ children }: PropsWithChildren) {
 
     event.preventDefault();
     pendingPathRef.current = destPath;
+    pendingSectionRef.current = anchor.dataset.section;
     setPhase('exit');
   };
 

@@ -6,6 +6,8 @@ import Icon from '../components/Icon';
 import PrimaryButton from '../components/PrimaryButton';
 import Reveal from '../components/Reveal';
 import Section from '../components/Section';
+import SectionLink from '../components/SectionLink';
+import ServiceImageNote from '../components/ServiceImageNote';
 import { contact, directionsHref } from '../content/contact';
 import { areaProblems, areaRegions, serviceGuides, visitSteps, type GuideStep } from '../content/guides';
 import { trackEvent } from '../motion/analytics';
@@ -13,8 +15,8 @@ import { doctorProfiles, serviceCategories } from '../content/site';
 import { breadcrumbSchema, useSEO } from '../components/SEO';
 
 type Doctor = (typeof doctorProfiles)[number];
-type IntroMedia = { src: string; srcSet?: string; alt: string };
-type Crumb = { label: string; to: string };
+type IntroMedia = { src: string; srcSet?: string; alt: string; aiGenerated?: boolean };
+type Crumb = { label: string; to: string; section?: string };
 
 const base = import.meta.env.BASE_URL;
 const allServices = serviceCategories.flatMap((category) =>
@@ -27,8 +29,8 @@ function Breadcrumbs({ items }: { items: Crumb[] }) {
     <nav className="page-crumbs" aria-label="Breadcrumb">
       <ol>
         {items.map((item) => (
-          <li key={item.to}>
-            <Link to={item.to}>{item.label}</Link>
+          <li key={item.label}>
+            {item.section ? <SectionLink to={item.to} section={item.section}>{item.label}</SectionLink> : <Link to={item.to}>{item.label}</Link>}
           </li>
         ))}
       </ol>
@@ -66,6 +68,7 @@ function PageIntro({ eyebrow, title, summary, media, crumbs, children }: {
             {...{ fetchpriority: 'high' }}
             decoding="async"
           />
+          {media.aiGenerated && <ServiceImageNote />}
         </Reveal>
       )}
     </header>
@@ -215,7 +218,7 @@ export function AboutPage() {
             <Reveal as="li" className="area-list__item" key={category.slug} delay={index * 0.08} duration={0.8}>
               <span className="principle-list__number">{category.number}</span>
               <h3>
-                <Link to={`/services#service-category-${category.number}`}>{category.name}</Link>
+                <SectionLink to="/services" section={`service-category-${category.number}`}>{category.name}</SectionLink>
               </h3>
               <p className="area-list__regions">{areaRegions[category.slug]}</p>
               <p>{category.summary}</p>
@@ -331,6 +334,7 @@ export function SpecialistPage() {
     title: doctor ? `${doctor.name} | Ortho3Trio ${doctor.title}` : 'Specialist profile | Ortho3Trio',
     description: doctor ? `${doctor.name} sees patients at Dr. Rela Institute & Medical Centre, Chromepet. Read about areas of focus and consultation hours.` : 'This specialist profile is not available.',
     path: doctor ? `/specialists/${doctor.slug}` : '/specialists',
+    noindex: !doctor,
     jsonLd: [breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'About', path: '/about' }, ...(doctor ? [{ name: doctor.name, path: `/specialists/${doctor.slug}` }] : [])])],
   });
   if (!doctor) return <NotFoundPage />;
@@ -339,7 +343,7 @@ export function SpecialistPage() {
   return (
     <Container as="article" className="content-page profile-page">
       <PageIntro
-        crumbs={[{ label: 'About', to: '/about' }, { label: 'Specialists', to: '/about#specialists' }]}
+        crumbs={[{ label: 'About', to: '/about' }, { label: 'Specialists', to: '/about', section: 'specialists' }]}
         eyebrow={doctor.title}
         title={doctor.name}
         summary={doctor.summary}
@@ -379,7 +383,7 @@ export function SpecialistPage() {
             </ul>
           </Reveal>
           <Reveal as="section" className="profile-block" aria-labelledby="profile-experience">
-            <h2 id="profile-experience">Experience and achievements</h2>
+            <h2 id="profile-experience">Experience and memberships</h2>
             <ul className="plain-list">
               {doctor.achievements.map((achievement) => <li key={achievement}>{achievement}</li>)}
             </ul>
@@ -468,6 +472,7 @@ export function ServicesPage() {
           src: `${heroImage}.webp`,
           srcSet: `${heroImage}-800.webp 800w, ${heroImage}.webp 1200w`,
           alt: 'Orthopaedic specialist explaining a knee joint model to a patient in a bright consultation room.',
+          aiGenerated: true,
         }}
       />
       <div className="services-index">
@@ -517,6 +522,7 @@ export function ServicesPage() {
                         loading="lazy"
                         decoding="async"
                       />
+                      <ServiceImageNote />
                       </Reveal>
                     </Link>
                     <div className="service-row__body">
@@ -551,8 +557,9 @@ export function ServiceDetailPage() {
   const service = allServices.find((item) => item.slug === slug);
   useSEO({
     title: service ? `${service.name} | Ortho3Trio` : 'Service | Ortho3Trio',
-    description: service ? `${service.summary} ${service.name} at Ortho3Trio, Dr. Rela Institute & Medical Centre, Chromepet.` : 'This service page is not available.',
+    description: service ? `${service.summary} Ortho3Trio, Chromepet, Chennai.` : 'This service page is not available.',
     path: service ? `/services/${slug}` : '/services',
+    noindex: !service,
     jsonLd: [breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Services', path: '/services' }, ...(service ? [{ name: service.name, path: `/services/${slug}` }] : [])])],
   });
   if (!service) return <NotFoundPage />;
@@ -562,11 +569,11 @@ export function ServiceDetailPage() {
   return (
     <Container as="article" className="content-page service-page">
       <PageIntro
-        crumbs={[{ label: 'Services', to: '/services' }, { label: service.category.name, to: `/services#service-category-${service.category.number}` }]}
+        crumbs={[{ label: 'Services', to: '/services' }, { label: service.category.name, to: '/services', section: `service-category-${service.category.number}` }]}
         eyebrow={service.category.name}
         title={service.name}
         summary={service.summary}
-        media={{ src: service.image, srcSet: service.imageSrcSet, alt: service.imageAlt }}
+        media={{ src: service.image, srcSet: service.imageSrcSet, alt: service.imageAlt, aiGenerated: true }}
       >
         <PrimaryButton to={`/contact?doctor=${lead.slug}`}>Book with {lead.name} <Icon name="arrow" className="cta-icon" /></PrimaryButton>
       </PageIntro>
@@ -697,22 +704,29 @@ export function ServiceDetailPage() {
 export function LegalPage({ kind }: { kind: 'privacy' | 'terms' | 'medical-disclaimer' }) {
   const data = {
     privacy: { title: 'Privacy Policy', description: 'How appointment enquiry information is handled on this Ortho3Trio website.' },
-    terms: { title: 'Terms of Service', description: 'Draft terms for use of the Ortho3Trio website.' },
+    terms: { title: 'Terms of Service', description: 'Terms for using the Ortho3Trio website.' },
     'medical-disclaimer': { title: 'Medical Disclaimer', description: 'General information and limitations of the information on this website.' },
   }[kind];
   useSEO({ title: `${data.title} | Ortho3Trio`, description: data.description, path: `/${kind}` });
   return (
     <Container as="article" className="content-page legal-copy">
       <PageIntro eyebrow="Clinic information" title={data.title} summary={data.description} />
-      <p className="draft-badge">Draft: to be reviewed by the clinic.</p>
       {kind === 'privacy' && (
         <>
+          <h2>Who this policy is for</h2>
+          <p>This policy covers the Ortho3Trio website. Ortho3Trio surgeons consult at Dr. Rela Institute &amp; Medical Centre, {contact.address}.</p>
           <h2>Information you choose to send</h2>
-          <p>Appointment enquiry details may include your name, age, phone number, email address, preferred doctor, location and a description of your concern. If configured, the website sends the form to the clinic's appointment endpoint. After submission, WhatsApp opens with those details prefilled in a message to the clinic. The message is not sent until you press Send in WhatsApp. If no endpoint is configured, WhatsApp is the available contact path.</p>
-          <h2>Use and sharing</h2>
-          <p>Information is intended to help the clinic respond to your enquiry. Do not include urgent or highly sensitive information in a website form. Contact the clinic directly by phone for time-sensitive matters. The clinic should confirm its retention, access and deletion practices before this draft is published.</p>
-          <h2>Cookies and analytics</h2>
-          <p>This site stores your reduced-motion preference in local storage. Optional analytics are disabled unless a measurement ID is configured.</p>
+          <p>The appointment forms ask for your name and phone number. Depending on the form, they may also ask for your age, email address, preferred doctor, preferred date and time, and a short description of your concern. Please leave out details you do not want to share in writing. You can call the clinic instead.</p>
+          <h2>How your request reaches the clinic</h2>
+          {import.meta.env.VITE_FORM_ENDPOINT
+            ? <p>When you submit a form, your details are sent to the clinic&rsquo;s appointment service. If that fails, WhatsApp opens with the details ready to review, and nothing is sent there until you press Send.</p>
+            : <p>When you submit a form, WhatsApp opens with your details written into a message to the clinic. This website does not store them, and nothing reaches the clinic until you press Send. WhatsApp&rsquo;s own privacy policy applies to messages sent there.</p>}
+          <h2>How it is used</h2>
+          <p>Your details are used to reply to your enquiry and arrange an appointment. This website does not send them to advertising platforms.</p>
+          <h2>Cookies, analytics and advertising</h2>
+          <p>This website does not use advertising pixels or analytics cookies. It saves one setting in your browser: your choice to reduce motion. The map is provided by Google, which may set its own cookies and receive your IP address when the map loads.</p>
+          <h2>Your choices</h2>
+          <p>To ask what information the clinic holds about you, to correct it or to ask for it to be deleted, call <a href={`tel:${contact.phoneHref}`}>{contact.phone}</a>.</p>
         </>
       )}
       {kind === 'terms' && (
@@ -721,8 +735,6 @@ export function LegalPage({ kind }: { kind: 'privacy' | 'terms' | 'medical-discl
           <p>This website provides general information about Ortho3Trio and its services. Use of the website does not establish a doctor-patient relationship. Appointment availability and service details are subject to confirmation by the clinic.</p>
           <h2>Acceptable use</h2>
           <p>Use the website lawfully and do not rely on it as a substitute for a medical examination or urgent care. Contact the clinic if you need help arranging an appointment.</p>
-          <h2>Updates</h2>
-          <p>The clinic should review and approve these draft terms, including governing law and contact information, before publication.</p>
         </>
       )}
       {kind === 'medical-disclaimer' && (
@@ -737,7 +749,7 @@ export function LegalPage({ kind }: { kind: 'privacy' | 'terms' | 'medical-discl
 }
 
 export function NotFoundPage() {
-  useSEO({ title: 'Page not found | Ortho3Trio', description: 'This page is not available. Return to Ortho3Trio home or contact the clinic.', path: '/404' });
+  useSEO({ title: 'Page not found | Ortho3Trio', description: 'This page is not available. Return to Ortho3Trio home or contact the clinic.', path: '/404', noindex: true });
   return (
     <Section spacing="none" className="not-found-section">
       <Container className="not-found">

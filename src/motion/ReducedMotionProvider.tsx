@@ -17,7 +17,8 @@ function readStoredPreference(): boolean | null {
 
 export function ReducedMotionProvider({ children }: PropsWithChildren) {
   const [systemPreference, setSystemPreference] = useState(
-    () => window.matchMedia(reducedMotionQuery).matches,
+    // Pre-rendered HTML uses the reduced-motion state, in which all content is visible.
+    () => import.meta.env.SSR || window.matchMedia(reducedMotionQuery).matches,
   );
   const [override, setOverride] = useState<boolean | null>(readStoredPreference);
 

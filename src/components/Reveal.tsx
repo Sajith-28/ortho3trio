@@ -31,8 +31,9 @@ export default function Reveal({
   style,
   ...rest
 }: Props) {
-  const { reducedMotion } = useReducedMotion();
-  const { ref, inView } = useInView<HTMLElement>();
+  const { reducedMotion: prefersReduced } = useReducedMotion();
+  const { ref, inView, instant } = useInView<HTMLElement>();
+  const reducedMotion = prefersReduced || instant;
   const isClip = variant === 'clip';
   // The clip goes on an inner wrapper: an element clipped to nothing never
   // reports as intersecting, so the observed element itself must stay unclipped.

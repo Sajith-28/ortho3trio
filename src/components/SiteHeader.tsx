@@ -8,6 +8,7 @@ import brandLogo from '../assets/brand/ortho3trio-logo.png';
 import Container from './Container';
 import Icon from './Icon';
 import PrimaryButton from './PrimaryButton';
+import SectionLink from './SectionLink';
 import WhatsAppIcon from './WhatsAppIcon';
 
 type DropdownKey = 'about' | 'services';
@@ -279,7 +280,7 @@ export default function SiteHeader() {
             <a href={getWhatsAppHref()} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('whatsapp_tap', { placement: 'mobile-menu' })}>
               <WhatsAppIcon className="whatsapp-mark" /> WhatsApp
             </a>
-            <Link to="/contact#clinic-location">Visit us</Link>
+            <SectionLink to="/contact" section="clinic-location">Visit us</SectionLink>
           </div>
         </nav>
       </Container>

@@ -32,8 +32,8 @@ Copy `.env.example` to `.env.local` and set values for the target environment.
 
 ## Deploy
 
-- **GitHub Pages:** set `VITE_BASE_PATH` to `/<repository-name>/` and `VITE_SITE_URL` to the Pages origin before building. The Vite build emits `404.html` with a real-path SPA recovery redirect, plus `sitemap.xml` and `robots.txt`.
-- **Netlify:** set `VITE_BASE_PATH=/`, set `VITE_SITE_URL` to the production domain, then build with `npm run build`. `public/_redirects` routes application paths to `index.html`.
+- **GitHub Pages:** set `VITE_BASE_PATH` to `/<repository-name>/` and `VITE_SITE_URL` to the Pages origin before building. The build pre-renders an HTML file for every route, plus `404.html`, `sitemap.xml` and `robots.txt`.
+- **Netlify:** set `VITE_BASE_PATH=/`, set `VITE_SITE_URL` to the production domain, then build with `npm run build`. Every route is a real file and unknown addresses get `404.html`, so no redirect rule is needed.
 - **Vercel:** deploy the repository with the included `vercel.json`. It builds to `dist/` and rewrites React Router paths to `index.html` for direct links.
 - Publish the contents of `dist/`.
 

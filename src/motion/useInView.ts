@@ -1,4 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { isReplacingPrerendered } from './initialRender';
+
+const useBrowserLayoutEffect = import.meta.env.SSR ? useEffect : useLayoutEffect;
 
 /**
  * Observes an element and reports when it first enters the viewport.
@@ -12,6 +15,18 @@ export function useInView<T extends HTMLElement = HTMLElement>(
   const [inView, setInView] = useState(
     () => typeof window !== 'undefined' && !('IntersectionObserver' in window),
   );
+
+  const [instant, setInstant] = useState(false);
+
+  useBrowserLayoutEffect(() => {
+    const element = ref.current;
+    if (!enabled || !element || !isReplacingPrerendered()) return;
+    const { top, bottom } = element.getBoundingClientRect();
+    if (bottom > 0 && top < window.innerHeight) {
+      setInView(true);
+      setInstant(true);
+    }
+  }, [enabled]);
 
   useEffect(() => {
     const element = ref.current;
@@ -31,5 +46,5 @@ export function useInView<T extends HTMLElement = HTMLElement>(
     return () => observer.disconnect();
   }, [enabled, options.rootMargin, options.threshold]);
 
-  return { ref, inView } as const;
+  return { ref, inView, instant } as const;
 }

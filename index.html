@@ -8,28 +8,10 @@
     <link rel="preload" as="image" media="(max-width: 760px)" href="%BASE_URL%images/landing/team-poster-mobile-720.webp" imagesrcset="%BASE_URL%images/landing/team-poster-mobile-480.webp 480w, %BASE_URL%images/landing/team-poster-mobile-720.webp 720w, %BASE_URL%images/landing/team-poster-mobile.webp 941w" imagesizes="100vw" fetchpriority="high" />
     <link rel="icon" type="image/png" sizes="128x128" href="%BASE_URL%favicon.png" />
     <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" />
-    <meta name="description" content="Orthopaedic consultations with Ortho3Trio at Dr. Rela Institute & Medical Centre, Chromepet, Chennai." />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="Ortho3Trio | Orthopaedic care, Chromepet" />
-    <meta property="og:description" content="Orthopaedic consultations with Ortho3Trio at Dr. Rela Institute & Medical Centre, Chromepet, Chennai." />
-    <meta property="og:image" content="%BASE_URL%images/practice/ortho3trio-team-wide-1200.webp" />
-    <meta property="og:image:alt" content="The Ortho3Trio surgeons at Dr. Rela Institute &amp; Medical Centre." />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Ortho3Trio | Orthopaedic care, Chromepet" />
-    <meta name="twitter:description" content="Orthopaedic consultations with Ortho3Trio at Dr. Rela Institute & Medical Centre, Chromepet, Chennai." />
-    <title>Ortho3Trio | Orthopaedic care, Chromepet</title>
+    <!--route-head-->
   </head>
   <body>
-    <div id="root"></div>
-    <script>
-      try {
-        var savedRoute = sessionStorage.getItem('ortho3trio:gh-pages-route');
-        if (savedRoute) {
-          sessionStorage.removeItem('ortho3trio:gh-pages-route');
-          history.replaceState(null, '', savedRoute);
-        }
-      } catch (error) { /* Session storage may be disabled. */ }
-    </script>
+    <div id="root"><!--route-html--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

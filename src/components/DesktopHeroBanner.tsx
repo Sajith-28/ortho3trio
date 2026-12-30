@@ -128,9 +128,6 @@ export default function DesktopHeroBanner() {
     if (!target) return;
 
     event.preventDefault();
-    if (window.location.hash !== '#home-specialists') {
-      window.history.pushState(null, '', '#home-specialists');
-    }
     target.focus({ preventScroll: true });
     scrollToElement(target);
   };

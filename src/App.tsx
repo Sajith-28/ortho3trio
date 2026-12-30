@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
+import { finishInitialRender } from './motion/initialRender';
 import SiteHeader from './components/SiteHeader';
 import SiteFooter from './components/SiteFooter';
 import MobileActionBar from './components/MobileActionBar';
@@ -17,13 +18,18 @@ function AppRoutes() {
   const location = useLocation();
   const { scrollToTop, scrollToElement } = useMotionRuntime();
   const hasMountedRef = useRef(false);
+  const section = (location.state as { section?: string } | null)?.section;
+  // Following the same section link twice should scroll again.
+  const sectionKey = section ? location.key : '';
+
+  useEffect(finishInitialRender, []);
 
   useEffect(() => {
-    if (!location.hash) {
+    if (!location.hash && !section) {
       scrollToTop();
       return;
     }
-    const targetId = decodeURIComponent(location.hash.slice(1));
+    const targetId = section ?? decodeURIComponent(location.hash.slice(1));
     let attempts = 0;
     const timer = window.setInterval(() => {
       const target = document.getElementById(targetId);
@@ -36,14 +42,14 @@ function AppRoutes() {
       }
     }, 50);
     return () => window.clearInterval(timer);
-  }, [location.pathname, location.hash, scrollToTop, scrollToElement]);
+  }, [location.pathname, location.hash, section, sectionKey, scrollToTop, scrollToElement]);
 
   useEffect(() => {
     if (!hasMountedRef.current) {
       hasMountedRef.current = true;
       return;
     }
-    if (location.hash) return;
+    if (location.hash || section) return;
     const frame = window.requestAnimationFrame(() => {
       const heading = document.querySelector<HTMLElement>('#main-content h1, [data-current-route] h1');
       if (heading) {
@@ -52,7 +58,7 @@ function AppRoutes() {
       }
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [location.pathname, location.hash]);
+  }, [location.pathname, location.hash, section]);
 
   return (
     <main id="main-content" tabIndex={-1}>

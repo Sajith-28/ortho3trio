@@ -26,7 +26,7 @@ export const doctorProfiles = [
       'Arthroscopy of the knee, shoulder, ankle, wrist and hip',
       'Synthetic ligament surgery for suitable active patients',
     ],
-    achievements: ['Co-convener of the Indian Ligament Registry', '4,000+ ACL reconstructions and 2,000+ shoulder dislocation repairs', 'State-level field hockey and marathons', 'Work with synthetic ligament surgery and InSpace balloon implants'],
+    achievements: ['Co-convener of the Indian Ligament Registry', 'State-level field hockey and marathons', 'Work with synthetic ligament surgery and InSpace balloon implants'],
   },
   {
     ...doctors[1],
@@ -44,7 +44,7 @@ export const doctorProfiles = [
       'Spinal deformity and spinal fracture correction',
       'Computer-navigated spine procedures',
     ],
-    achievements: ['12+ years of focused experience; 1,500+ spine surgeries', '2009 APOA DePuy Spine Travelling Fellowship', 'Founded Total Spine', 'Experience with computer-navigated procedures'],
+    achievements: ['12+ years of focused experience in spine surgery', '2009 APOA DePuy Spine Travelling Fellowship', 'Founded Total Spine', 'Experience with computer-navigated procedures'],
   },
   {
     ...doctors[2],
@@ -62,7 +62,7 @@ export const doctorProfiles = [
       'Minimally invasive anterior-approach hip replacement',
       'Fracture care, complex pelvic trauma and hip trauma reconstruction',
     ],
-    achievements: ['20+ years of practice', 'Expertscape rankings', '2022 Economic Times Healthcare Award for National Orthopedic Surgeon of the Year', 'Member of the AO Trauma Asia-Pacific Expert Group', 'Expertise in minimally invasive anterior-approach hip replacement'],
+    achievements: ['20+ years of practice', 'Member of the AO Trauma Asia-Pacific Expert Group', 'Expertise in minimally invasive anterior-approach hip replacement'],
   },
 ] as const;
 
@@ -96,7 +96,7 @@ export const serviceCategories = [
         summary: 'Ligament reconstruction using synthetic ligament systems, Jewel ACL™ and InternalBrace, for suitable patients.',
         includes: ['Jewel ACL™ synthetic ligament reconstruction', 'InternalBrace ligament surgery', 'Suitability checked at consultation'],
         audience: 'Active patients with ligament injuries, where suitable after assessment.',
-        note: 'According to the practice, Dr. Prakash pioneered this approach in India, and it is reported to offer a faster recovery timeline for active patients. Outcomes vary.',
+        note: 'Your surgeon will advise whether this approach suits you after an assessment. Recovery differs for each patient. Outcomes vary.',
         slug: 'synthetic-ligament-surgery',
         region: 'knee' as const,
         image: `${serviceImagesBase}synthetic-ligament-surgery.webp`,

@@ -35,6 +35,6 @@ The supplied `logo rela.jpeg` remains the brand identity reference. The cropped 
 
 ## Hosting and performance
 
-Fonts are bundled locally from Fontsource. `VITE_BASE_PATH` sets Vite's base for repository subpaths. The build emits a GitHub Pages 404 fallback, sitemap and robots file; `public/_redirects` configures Netlify's SPA fallback.
+Fonts are bundled locally from Fontsource. `VITE_BASE_PATH` sets Vite's base for repository subpaths. The build pre-renders every route to HTML and emits `404.html`, a sitemap and a robots file.
 
 The home image uses small WebP `srcset` variants and the portrait asset on narrow screens. The initial bundle is checked against the 220 KB gzip budget during build review. Form and analytics endpoints are opt-in environment variables.

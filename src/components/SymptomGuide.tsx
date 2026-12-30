@@ -6,6 +6,7 @@ import Container from './Container';
 import Reveal from './Reveal';
 import Section from './Section';
 import SectionHeader from './SectionHeader';
+import SectionLink from './SectionLink';
 import DoctorPortrait from './DoctorPortrait';
 import { trackEvent } from '../motion/analytics';
 import { doctorProfiles, serviceCategories } from '../content/site';
@@ -128,7 +129,7 @@ export default function SymptomGuide() {
                     <p className="symptom-guide__match-title">Spine, sports injury &amp; joint replacement</p>
                     <p className="symptom-guide__match-blurb">{area.blurb}</p>
                     <div className="symptom-guide__match-actions">
-                      <Link className="symptom-guide__cta" to="/contact#appointment-form">Book an appointment <span aria-hidden="true">↗</span></Link>
+                      <SectionLink className="symptom-guide__cta" to="/contact" section="appointment-form">Book an appointment <span aria-hidden="true">↗</span></SectionLink>
                     </div>
                   </div>
                 </div>

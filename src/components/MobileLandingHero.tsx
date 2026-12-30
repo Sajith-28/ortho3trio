@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
 import { contact } from '../content/contact';
+import SectionLink from './SectionLink';
 
 const base = `${import.meta.env.BASE_URL}images/landing/`;
 
@@ -31,9 +31,9 @@ export default function MobileLandingHero() {
         <p className="mobile-landing__intro">
           Meet the Ortho3Trio surgeons at Dr. Rela Institute &amp; Medical Centre.
         </p>
-        <Link className="mobile-landing__appointment" to="/contact#appointment-form">
+        <SectionLink className="mobile-landing__appointment" to="/contact" section="appointment-form">
           Book an appointment <span aria-hidden="true">↗</span>
-        </Link>
+        </SectionLink>
 
         <dl className="mobile-landing__details">
           <div>

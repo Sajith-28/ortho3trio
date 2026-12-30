@@ -74,12 +74,13 @@ export function MotionRuntimeProvider({ children }: PropsWithChildren) {
     ) || 0;
     const offset = -(headerHeight + 20);
 
+    // Give Lenis a number: for an element it also adds the CSS scroll margin and padding.
+    const top = element.getBoundingClientRect().top + window.scrollY + offset;
     if (!reducedMotion && lenisRef.current) {
-      lenisRef.current.scrollTo(element, { offset });
+      lenisRef.current.scrollTo(top);
       return;
     }
 
-    const top = element.getBoundingClientRect().top + window.scrollY + offset;
     window.scrollTo({ top, behavior: reducedMotion ? 'auto' : 'smooth' });
   }, [reducedMotion]);
 

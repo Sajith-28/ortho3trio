@@ -26,6 +26,11 @@ export const claims: Claim[] = [
   { id: 'prakash-profile', group: 'Specialist profile', text: 'Dr. Prakash Ayyadurai: credentials, clinical role, visiting professorship, focus areas, registry role, procedural counts, athletic background and techniques listed on the profile.', verified: false },
   { id: 'parthasarathy-profile', group: 'Specialist profile', text: 'Dr. Parthasarathy Srinivasan: credentials, 12+ years focused experience, 1,500+ spine surgeries, focus areas, fellowship, Total Spine founding and computer-navigation experience.', verified: false },
   { id: 'gavaskar-profile', group: 'Specialist profile', text: 'Dr. Ashok S. Gavaskar: credentials, clinical role, 20+ years practice, focus areas, Expertscape rankings, 2022 award, AO Trauma membership and surgical techniques.', verified: false },
+  // Withheld from the site under the NMC guidelines of 6 Oct 2026 (comments are not shipped to visitors):
+  // - Dr. Prakash: 4,000+ ACL reconstructions and 2,000+ shoulder dislocation repairs. Clause 8.1(iii), numbers of patients treated.
+  // - Dr. Parthasarathy: 1,500+ spine surgeries. Clause 8.1(iii).
+  // - Dr. Gavaskar: Expertscape rankings; 2022 Economic Times Healthcare Award for National Orthopedic Surgeon of the Year.
+  //   Clause 8.1(ix): needs the method, date and awarding body, and must be independently verifiable.
   { id: 'sports-programmes', group: 'Services', text: 'Sports injury and arthroscopy procedures and synthetic ligament service details.', verified: false },
   { id: 'synthetic-ligament-claim', group: 'Services', text: 'Jewel ACL(TM) and InternalBrace were pioneered by Dr. Prakash in India and are reported to offer a faster recovery timeline for active patients.', verified: false },
   { id: 'spine-programmes', group: 'Services', text: 'Spine care, minimally invasive surgery, endoscopic surgery, day surgery, computer-navigation and length-of-stay claims.', verified: false },
