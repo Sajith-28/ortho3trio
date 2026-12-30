@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import Icon from './Icon';
 import DoctorPortrait from './DoctorPortrait';
-import ServiceImageNote from './ServiceImageNote';
 import type { serviceCategories } from '../content/site';
 
 type Service = (typeof serviceCategories)[number];
@@ -39,7 +38,6 @@ export default function ServiceCard({ service }: { service: Service }) {
           loading="lazy"
           decoding="async"
         />
-        <ServiceImageNote />
       </figure>
       <div className="home-service-row__copy">
         <span className="home-service-row__number">{service.number}</span>

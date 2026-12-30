@@ -7,7 +7,6 @@ import PrimaryButton from '../components/PrimaryButton';
 import Reveal from '../components/Reveal';
 import Section from '../components/Section';
 import SectionLink from '../components/SectionLink';
-import ServiceImageNote from '../components/ServiceImageNote';
 import { contact, directionsHref } from '../content/contact';
 import { areaProblems, areaRegions, serviceGuides, visitSteps, type GuideStep } from '../content/guides';
 import { trackEvent } from '../motion/analytics';
@@ -15,7 +14,7 @@ import { doctorProfiles, serviceCategories } from '../content/site';
 import { breadcrumbSchema, useSEO } from '../components/SEO';
 
 type Doctor = (typeof doctorProfiles)[number];
-type IntroMedia = { src: string; srcSet?: string; alt: string; aiGenerated?: boolean };
+type IntroMedia = { src: string; srcSet?: string; alt: string };
 type Crumb = { label: string; to: string; section?: string };
 
 const base = import.meta.env.BASE_URL;
@@ -68,7 +67,6 @@ function PageIntro({ eyebrow, title, summary, media, crumbs, children }: {
             {...{ fetchpriority: 'high' }}
             decoding="async"
           />
-          {media.aiGenerated && <ServiceImageNote />}
         </Reveal>
       )}
     </header>
@@ -472,7 +470,6 @@ export function ServicesPage() {
           src: `${heroImage}.webp`,
           srcSet: `${heroImage}-800.webp 800w, ${heroImage}.webp 1200w`,
           alt: 'Orthopaedic specialist explaining a knee joint model to a patient in a bright consultation room.',
-          aiGenerated: true,
         }}
       />
       <div className="services-index">
@@ -522,7 +519,6 @@ export function ServicesPage() {
                         loading="lazy"
                         decoding="async"
                       />
-                      <ServiceImageNote />
                       </Reveal>
                     </Link>
                     <div className="service-row__body">
@@ -573,7 +569,7 @@ export function ServiceDetailPage() {
         eyebrow={service.category.name}
         title={service.name}
         summary={service.summary}
-        media={{ src: service.image, srcSet: service.imageSrcSet, alt: service.imageAlt, aiGenerated: true }}
+        media={{ src: service.image, srcSet: service.imageSrcSet, alt: service.imageAlt }}
       >
         <PrimaryButton to={`/contact?doctor=${lead.slug}`}>Book with {lead.name} <Icon name="arrow" className="cta-icon" /></PrimaryButton>
       </PageIntro>
