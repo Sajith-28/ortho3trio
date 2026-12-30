@@ -467,7 +467,7 @@ export function ServicesPage() {
         media={{
           src: `${heroImage}.webp`,
           srcSet: `${heroImage}-800.webp 800w, ${heroImage}.webp 1200w`,
-          alt: 'Orthopaedic specialist discussing a joint treatment plan with a patient in a bright consultation room.',
+          alt: 'Orthopaedic specialist explaining a knee joint model to a patient in a bright consultation room.',
         }}
       />
       <div className="services-index">
