@@ -3562,7 +3562,7 @@ body { font-size: var(--type-body); line-height: 1.6; }
 .why-section > .container > a { grid-column: 2; min-height: 44px; display: inline-flex; align-items: center; justify-self: start; color: var(--signal-ink); }
 
 /* One calm, equal-height row of doctor cards; the whole card is a link. */
-.home-specialists.section-shell--standard { padding-top: clamp(72px, 8vw, 112px); padding-bottom: 0; }
+.home-specialists.section-shell--standard { padding-top: clamp(72px, 8vw, 112px); padding-bottom: var(--section-space); }
 .home-specialists > .container { width: 100%; max-width: var(--content-width); }
 .home-specialists .home-section-heading { margin-bottom: clamp(28px, 4vw, 48px); }
 .home-specialists__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: clamp(16px, 2.2vw, 28px); border: 0; }
@@ -3612,8 +3612,8 @@ body { font-size: var(--type-body); line-height: 1.6; }
   grid-column: 1;
   grid-row: 3;
   flex-direction: column;
-  padding: clamp(18px, 2vw, 26px);
 }
+.home-doctor__content { padding: clamp(18px, 2vw, 26px); }
 .home-doctor__content > .eyebrow { margin: 0 0 8px; color: var(--signal-ink); font-size: 14px; }
 .home-doctor__name { display: block; margin: 0 0 10px; font: 600 var(--type-h3)/1.15 var(--font-display); letter-spacing: -.035em; }
 .home-doctor__role,
