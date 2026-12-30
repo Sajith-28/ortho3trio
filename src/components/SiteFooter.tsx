@@ -4,14 +4,14 @@ import { contact } from '../content/contact';
 import { doctorProfiles, serviceCategories } from '../content/site';
 import { useReducedMotion } from '../motion/useReducedMotion';
 import { trackEvent } from '../motion/analytics';
-import brandLogoOnDark from '../assets/brand/ortho3trio-logo-on-dark.png';
+import brandLogo from '../assets/brand/ortho3trio-logo.png';
 
 export default function SiteFooter() {
   const { reducedMotion, preferenceSource, setReducedMotion, useSystemPreference } = useReducedMotion();
 
   return <footer className="site-footer" data-header-theme="dark">
     <Container className="footer-top">
-      <div className="footer-brand"><Link className="wordmark wordmark-light" to="/" aria-label="Ortho3Trio home"><img className="wordmark-logo" src={brandLogoOnDark} alt="Ortho3Trio" /><span className="wordmark-sub">Dr. Rela Institute &amp; Medical Centre</span></Link><p>Orthopaedic consultations in Chromepet, Chennai.</p></div>
+      <div className="footer-brand"><Link className="wordmark wordmark-light" to="/" aria-label="Ortho3Trio home"><img className="wordmark-logo" src={brandLogo} alt="Ortho3Trio" /><span className="wordmark-sub">Dr. Rela Institute &amp; Medical Centre</span></Link><p>Orthopaedic consultations in Chromepet, Chennai.</p></div>
       <nav className="footer-column" aria-label="Explore"><span className="footer-label">Explore</span><Link to="/">Home</Link><Link to="/about">About</Link><Link to="/services">Services</Link><Link to="/contact">Contact</Link><Link to="/privacy">Privacy policy</Link><Link to="/terms">Terms of service</Link></nav>
       <nav className="footer-column" aria-label="Specialists"><span className="footer-label">Specialists</span>{doctorProfiles.map((doctor) => <Link key={doctor.slug} to={`/specialists/${doctor.slug}`}>{doctor.name}</Link>)}</nav>
       <nav className="footer-column" aria-label="Services"><span className="footer-label">Services</span>{serviceCategories.map((category) => <Link key={category.slug} to={`/services/${category.slug}`}>{category.name}</Link>)}</nav>

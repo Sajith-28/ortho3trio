@@ -4860,10 +4860,16 @@ h1[tabindex="-1"]:focus { outline: none; }
   padding: 0;
   background: transparent;
 }
+/* The logo's own teal and coral are too dark for --night, so the footer shows them on white. */
 .site-footer .wordmark-logo {
+  box-sizing: content-box;
   height: 44px;
   width: auto;
+  padding: 10px 14px;
+  background: var(--paper);
+  border-radius: 4px;
 }
+.site-footer .wordmark { gap: 12px; }
 .wordmark-sub {
   color: var(--ink-2);
   font-family: var(--font-label);
@@ -4873,6 +4879,7 @@ h1[tabindex="-1"]:focus { outline: none; }
   letter-spacing: 0.01em;
   opacity: 1;
 }
+.site-footer .wordmark-sub { color: var(--bone); font-size: 13px; }
 
 .primary-nav {
   display: flex;
